@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#0a111b" />
+<meta name="theme-color" content="#f4efe6" />
 <title>Smart Window Protection | Engineering Digital Twin</title>
 <style>
 :root{--bg:#080e17;--shell:#0d1724;--panel:#111e2d;--panel2:#162638;--panel3:#1a2d41;--line:#263a4f;--line2:#344c63;--text:#edf4fa;--muted:#8fa4b8;--muted2:#b7c7d5;--cyan:#47c8e8;--blue:#6ba8ff;--green:#83d65a;--amber:#ffc15a;--red:#ff6670;--purple:#ad94ff;--shadow:0 16px 40px #0004}
@@ -70,6 +70,68 @@
 .installClickInfo b{display:block;color:#dff8ff;font-size:10px;letter-spacing:.45px}.installClickInfo span{display:block;color:#b4c7d7;font-size:9px;line-height:1.45;margin-top:4px}
 .installViewport{height:640px}.installViewport canvas{cursor:grab}.installViewport canvas:active{cursor:grabbing}
 @media(max-width:600px){.installCameraControls{width:125px;right:8px;top:8px}.installClickInfo{left:8px;top:102px;max-width:calc(100% - 145px)}.installViewport{height:480px}.distanceMeterFoot{align-items:flex-start;flex-direction:column}.distanceMeterFoot span{text-align:left}}
+
+
+/* BrandSentinel-inspired visual system: warm paper, ink, and vivid pink */
+:root{
+ --bg:#f4efe6;--shell:#fffaf3;--panel:#fffdf9;--panel2:#f8f1e8;--panel3:#f0e7dc;
+ --line:#e4d9cd;--line2:#cdbdaf;--text:#211d20;--muted:#766d70;--muted2:#5f565a;
+ --cyan:#ff2e93;--blue:#d92c7b;--green:#267b50;--amber:#b87918;--red:#c83c55;--purple:#8054a8;
+ --shadow:0 12px 32px rgba(48,30,34,.07)
+}
+html,body{background:var(--bg)!important;color:var(--text)!important}
+.rail{background:#f8f2e9!important;border-color:var(--line)!important}
+.brand{border-color:var(--line)!important}
+.brandMark{background:linear-gradient(140deg,#ff2e93,#ff8abb)!important;color:#fff!important;border-radius:12px}
+.brandName,.pageTitle,.intro h1,.viewIntro h1,.inspector h2{color:#211d20!important}
+.brandSub,.railLabel,.railFoot,.crumb,.timeTag{color:#81767a!important}
+.navBtn{color:#62585d!important}
+.navBtn .ico{color:#9a858e!important}
+.navBtn:hover{background:#f0e5e8!important;color:#241c20!important}
+.navBtn.active{background:#ffe4ef!important;border-color:#f6b7d1!important;color:#8f174e!important;box-shadow:inset 3px 0 0 #ff2e93!important}
+.navBtn.active .ico,.kpiIcon,.eyebrow{color:#e3227c!important}
+.projectRef{background:#fffaf5!important;border-color:var(--line)!important}
+.projectRef small,.projectRef span{color:#81767a!important}
+.topbar{background:#fffaf4!important;border-color:var(--line)!important}
+.statusPill{color:#246b46!important;background:#e9f4eb!important;border-color:#c7dfcc!important}
+.statusPill.alert{color:#a62e49!important;background:#fdebf0!important;border-color:#efbdca!important}
+.modePill{background:#f5e9ee!important;border-color:#e8cbd7!important;color:#8e3158!important}
+.content{background:transparent}
+.btn{background:#fffaf5!important;border-color:var(--line2)!important;color:#30272b!important}
+.btn.primary{background:#ff2e93!important;border-color:#ff2e93!important;color:#fff!important}
+.btn.alert{color:#a62e49!important;border-color:#efbdca!important;background:#fdebf0!important}
+.btn.ghost{background:#fffaf5!important}
+.kpi,.viewPanel,.inspector,.lowerPanel,.infoCard,.labPanel{background:#fffdf9!important;border-color:var(--line)!important;box-shadow:var(--shadow)!important}
+.kpi{background:linear-gradient(145deg,#fffdf9,#f8f1e8)!important}
+.kpiHead,.kpi small,.muted,.intro p,.viewIntro p,.viewHead small,.labHead small,.sectionTitle,.dataRow span{color:#766d70!important}
+.kpi strong,.dataRow b,.viewHead strong,.lowerHead b,.labHead b,.sectionTitle{color:#292226!important}
+.viewHead,.labHead{border-color:var(--line)!important}
+.miniBtn,.windowBtn,.partBtn{background:#f7f0e9!important;border-color:#e1d4c9!important;color:#62565d!important}
+.miniBtn.active,.windowBtn.active,.partBtn.active{background:#ffe5ef!important;border-color:#f39abd!important;color:#9a1c55!important}
+.windowBtn.alert{background:#fdebf0!important;border-color:#e8aab9!important;color:#a62e49!important}
+.inspector .stateBadge{background:#eaf4ec!important;border-color:#c7dfcc!important;color:#286b47!important}
+.stateBadge.alert{background:#fdebf0!important;border-color:#efbdca!important;color:#a62e49!important}
+.stateBadge.filtered{background:#fff3dc!important;border-color:#ead3a2!important;color:#8b6016!important}
+.sep,.pinTable th,.pinTable td{border-color:var(--line)!important}
+.signalBar{background:#eadfe0!important}
+.signalBar span{background:#ff2e93!important}
+.event{background:#faf4ed!important;border-color:var(--line)!important}
+.event .eventTime{color:#8b7c82!important}.event .eventMessage{color:#4f454a!important}
+.detailBox,.specCell,.photoCard{background:#faf4ed!important;border-color:var(--line)!important}
+.detailBox h3,.specCell b{color:#292226!important}
+.detailBox p,.specCell small{color:#766d70!important}
+.pinTable th{color:#81767a!important}.pinTable td{color:#4e4549!important}.pinTable td:first-child{color:#d52276!important}
+.sourceLinks a{color:#a51d5b!important;background:#fff0f5!important;border-color:#efc4d6!important}
+.partBtn span{color:#81767a!important}
+.viewport,.labCanvas{background:radial-gradient(ellipse at 48% 43%,#e8d9d0 0,#d8c9c0 52%,#c9b9b1 100%)!important}
+.sceneHud b{color:#30262b!important}.sceneHud small{color:#65585e!important}
+.sceneLegend,.sceneTip{background:rgba(255,250,244,.94)!important;border-color:#d8c9be!important;color:#493e43!important}
+.lcd{background:#172b27!important;color:#a7f0cf!important}
+.outputState{background:#faf4ed!important;border-color:var(--line)!important}
+.outputState small{color:#81767a!important}
+.outputState.on{background:#fdebf0!important;border-color:#e8aab9!important}
+.outputState.on b{color:#b52d55!important}
+@media(max-width:800px){.rail{background:#f8f2e9!important}.topbar{background:#fffaf4!important}}
 
 </style>
 <script type="importmap">
