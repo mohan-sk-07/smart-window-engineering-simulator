@@ -306,6 +306,49 @@ button{font-weight:600}
 .sectionTitle,h2{font-size:18px!important;line-height:1.35}
 h3,.viewHead b,.labHead b,.lowerHead b{font-size:16px!important;line-height:1.4}
 
+
+/* Screenshot-specific correction: remove legacy dark installation surfaces */
+.installInspector,.installInspector .installDetail,.installDetail{
+ background:#ffffff!important;color:#24384d!important;border:1px solid #d5e1eb!important;
+ box-shadow:0 8px 22px rgba(45,72,98,.07)!important
+}
+.installDetailRow span,.installDetailRow b{color:#344d65!important;font-size:14px!important;line-height:1.5!important}
+.installDetailRow b{font-weight:650!important}
+.installPartBtn,.installPartBtn b,.installPartBtn small{
+ background:#f2f7fb!important;color:#29445c!important;border-color:#d2e0eb!important;font-size:14px!important
+}
+.installPartBtn small{color:#5b7186!important;font-size:13px!important}
+.installPartBtn.active{background:#e7f3fa!important;border-color:#77b6d0!important}
+.installCalloutStrip,.installFlowNode,.installOutputMini .outputState{
+ background:#f2f7fb!important;color:#344d65!important;border-color:#d5e1eb!important;font-size:14px!important
+}
+.installCalloutStrip b,.installFlowNode b,.installFlowNode small{color:#29445c!important;font-size:14px!important}
+.installCameraControls,.installClickInfo{
+ background:rgba(255,255,255,.98)!important;color:#24384d!important;border:1px solid #cbd9e5!important;
+ box-shadow:0 5px 18px rgba(45,72,98,.1)!important
+}
+.installCameraControls *,.installClickInfo *{color:#344d65!important;text-shadow:none!important}
+.installCameraControls button,.zoomBtn{background:#edf4f9!important;color:#29445c!important;border-color:#cbd9e5!important;font-size:13px!important}
+.installCameraControls label,.zoomSliderLabel,.zoomHint,.installClickInfo b,.installClickInfo span{color:#344d65!important;font-size:13px!important}
+.installViewport{background:#eaf1f7!important}
+.installViewport canvas{background:#eaf1f7!important}
+.sceneHud,.sceneLegend,.sceneTip{
+ background:rgba(255,255,255,.97)!important;color:#29445c!important;border:1px solid #cbd9e5!important;
+ text-shadow:none!important;box-shadow:0 4px 15px rgba(45,72,98,.08)!important;font-size:13px!important
+}
+.sceneHud b,.sceneHud small,.sceneLegend span,.sceneTip,.sceneHud *{color:#29445c!important;text-shadow:none!important;font-size:13px!important}
+.installInspector .eyebrow,.eyebrow{color:#287d9a!important}
+.installInspector .muted,.muted{color:#526b82!important;font-size:14px!important}
+.installInspector .sectionTitle,.sectionTitle{color:#24384d!important;font-size:18px!important}
+.installInspector h2,.inspector h2{color:#24384d!important;font-size:20px!important}
+.installInspector .stateBadge,.stateBadge{background:#e8f4eb!important;color:#286b47!important;border-color:#bddcc6!important;font-size:12px!important}
+.installInspector .sep{background:#dce6ef!important}
+.installInspector .btn,.installInspector button{font-size:14px!important}
+.installInspector .installDetailRow{gap:14px;padding:2px 0}
+.installInspector .installDetailRow span{min-width:105px}
+.installInspector .installDetailRow b{max-width:62%}
+.installCalloutStrip{min-height:48px;align-items:center}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -496,9 +539,9 @@ function addCylinder(parent,rTop,rBottom,height,segments,x,y,z,material,rotation
   const m=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,height,segments),material);
   m.position.set(x,y,z);m.rotation.x=rotationX;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
-function addTextSprite(text,scale=1,color='#dff7ff'){
+function addTextSprite(text,scale=1,color='#23384d'){
   const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');
-  ctx.clearRect(0,0,512,128);ctx.fillStyle='#081521dd';ctx.strokeStyle='#4d718a';ctx.lineWidth=3;roundRect(ctx,8,8,496,112,15);ctx.fill();ctx.stroke();
+  ctx.clearRect(0,0,512,128);ctx.fillStyle='#ffffffee';ctx.strokeStyle='#c5d5e2';ctx.lineWidth=3;roundRect(ctx,8,8,496,112,15);ctx.fill();ctx.stroke();
   ctx.fillStyle=color;ctx.font='bold 34px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,65);
   const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(2.6*scale,.65*scale,1);return sp;
 }
@@ -606,7 +649,7 @@ function buildBus(){
  for(const x of [5.55,-5.55]){addBox(busGroup,.08,.48,.09,x,2.55,1.39,lower);addBox(busGroup,.32,.18,.12,x,2.82,1.53,chrome);addBox(busGroup,.28,.14,.03,x,2.82,1.61,glass);}
  // destination board and side typography plaque
  addBox(busGroup,1.5,.28,.05,4.65,2.92,1.31,mat(0x132331));
- const route=addTextSprite('SMART TRANSIT',.30,'#b6edff');route.position.set(4.65,2.93,1.4);busGroup.add(route);
+ const route=addTextSprite('SMART TRANSIT',.30,'#23435a');route.position.set(4.65,2.93,1.4);busGroup.add(route);
  // wheel sets - cylinders axis along z
  for(const x of [-4.35,4.1])for(const z of [-1.27,1.27]){
   const tire=addCylinder(busGroup,.66,.66,.28,40,x,.67,z,rubber);
@@ -630,7 +673,7 @@ function buildBus(){
 // ----------------------------- SENSOR LAB SCENE -----------------------------
 function buildSensorLab(){
  sensorLabGroup=new THREE.Group();
- const pad=addBox(sensorLabGroup,4.8,.12,3.4,0,-1.15,0,mat(0x172b3e,.65,.05));
+ const pad=addBox(sensorLabGroup,4.8,.12,3.4,0,-1.15,0,mat(0xd5e1ea,.65,.05));
  sensorModel=createHCSR04(sensorLabGroup,2.5);
  sensorModel.root.position.set(0,.1,0);
  setSensorExploded(sensorModel,true);
@@ -831,11 +874,11 @@ function setupRenderer(canvasId,viewportId,sceneMode){
  const canvas=$(canvasId),viewport=$(viewportId);const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
  const scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf1f7);scene.fog=new THREE.Fog(0xeaf1f7,24,65);
- scene.add(new THREE.HemisphereLight(0xdceeff,0x28384a,2.1));
+ scene.add(new THREE.HemisphereLight(0xffffff,0xcbd6df,2.1));
  const key=new THREE.DirectionalLight(0xffffff,2.3);key.position.set(-7,12,9);key.castShadow=true;scene.add(key);
  const fill=new THREE.DirectionalLight(0x75c7ed,.8);fill.position.set(9,6,-8);scene.add(fill);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0x162638,.9,.02));ground.rotation.x=-Math.PI/2;ground.position.y=-.19;ground.receiveShadow=true;scene.add(ground);
- const grid=new THREE.GridHelper(100,70,0x3a5368,0x243a50);grid.position.y=-.175;scene.add(grid);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0xe2eaf1,.9,.02));ground.rotation.x=-Math.PI/2;ground.position.y=-.19;ground.receiveShadow=true;scene.add(ground);
+ const grid=new THREE.GridHelper(100,70,0xb6c6d5,0xd0dbe5);grid.position.y=-.175;scene.add(grid);
  const camera=new THREE.PerspectiveCamera(42,1,.1,150);camera.position.set(10,7,13);
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,1.5,0);controls.minDistance=4;controls.maxDistance=34;controls.maxPolarAngle=Math.PI*.49;
  const resize=()=>{const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(viewport);resize();
