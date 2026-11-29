@@ -610,7 +610,7 @@ function setSensorExploded(model,on){
 // ----------------------------- BUS MODEL -----------------------------
 function buildBus(){
  busGroup=new THREE.Group();
- const shell=mat(0xdfe7e8,.37,.12),accent=mat(0x1b6f85,.4,.24),lower=mat(0x233340,.6,.1),rubber=mat(0x111820,.88,.02),glass=new THREE.MeshPhysicalMaterial({color:0x1c526a,roughness:.18,metalness:.18,transparent:true,opacity:.86}),chrome=mat(0xb6c4cd,.25,.76),lamp=mat(0xffdf98,.2,.25,{emissive:0x765022,emissiveIntensity:.28});
+ const shell=mat(0xdfe7e8,.37,.12),accent=mat(0x1b6f85,.4,.24),lower=mat(0x9aaab5,.6,.1),rubber=mat(0x65727d,.88,.02),glass=new THREE.MeshPhysicalMaterial({color:0xa8cbd9,roughness:.24,metalness:.08,transparent:true,opacity:.72}),chrome=mat(0xb6c4cd,.25,.76),lamp=mat(0xffdf98,.2,.25,{emissive:0x765022,emissiveIntensity:.28});
  // main body / chassis / roof
  addBox(busGroup,12.1,2.4,2.55,0,1.85,0,shell);
  addBox(busGroup,12.18,.55,2.6,0,.62,0,lower);
