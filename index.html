@@ -164,6 +164,47 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .viewHead,.panelHead,.sectionHead{border-color:var(--line)}
 hr{border-color:var(--line)}
 
+
+/* Soft white-fade theme: coordinated with the light poster/background */
+:root{
+ --bg:#f4f7fb;--shell:#ffffff;--panel:#ffffff;--panel2:#f7faff;--panel3:#eef4fa;
+ --line:#dce5ef;--line2:#c8d5e3;--text:#233447;--muted:#718398;--muted2:#53677d;
+ --cyan:#168ca8;--blue:#477fbd;--green:#39885b;--amber:#b8791e;--red:#c34c55;--purple:#8066b5;
+ --shadow:0 12px 30px rgba(36,61,86,.08)
+}
+html,body{background:linear-gradient(135deg,#f8fbff 0%,#eef3f8 52%,#f9fbfd 100%)!important;color:var(--text)!important}
+.rail,.topbar{background:rgba(255,255,255,.92)!important;border-color:var(--line)!important;color:var(--text)}
+.content,.main,.workspace,.view{background:transparent!important;color:var(--text)}
+.rail{box-shadow:4px 0 24px rgba(40,65,90,.04)}
+.brandName,.pageTitle,.sectionTitle,.viewHead b,.labHead b,.lowerHead b{color:#263b50}
+.railLabel,.navLabel,.brandSub,.crumb,.muted,.viewIntro,.intro p,.footerNote{color:var(--muted)!important}
+.navBtn{color:#53677d!important}
+.navBtn:hover,.navBtn.active{background:#eaf3fa!important;color:#176d8b!important;border-color:#c9e0ed!important}
+.viewPanel,.inspector,.lowerPanel,.infoCard,.panel,.card,.modal,.dialog,.labPanel,
+.installPanel,.installInspector,.installCard,.simPanel,.simCard,.testPanel{
+ background:rgba(255,255,255,.88)!important;border-color:var(--line)!important;color:var(--text)!important;box-shadow:var(--shadow)
+}
+.kpi,.projectRef,.infoBox,.metricCard,.outputState,.installFlowNode,.controlCard,
+.readoutCard,.sensorCard,.statusCard,.specCell,.detailBox,.resultBox,.archNode{
+ background:linear-gradient(145deg,#fff 0%,#f2f7fc 100%)!important;border-color:var(--line)!important;color:var(--text)!important
+}
+.btn,.zoomBtn,.miniBtn,.partBtn,.installPartBtn,.windowBtn,.preset{
+ background:#f1f6fb!important;border-color:var(--line2)!important;color:#344b62!important
+}
+.btn:hover,.zoomBtn:hover,.miniBtn:hover,.partBtn:hover,.installPartBtn:hover,.windowBtn:hover,.preset:hover{background:#e5f0f8!important}
+.btn.primary,.primary,.navBtn.active{background:#e0f0f7!important;color:#176b88!important;border-color:#b9d9e7!important}
+input,select,textarea{background:#fff!important;color:var(--text)!important;border-color:var(--line2)!important}
+input::placeholder,textarea::placeholder{color:#91a0af!important}
+.tag,.modePill,.statusPill,.stateBadge,.timeTag{background:#edf4f9!important;color:#42627b!important;border-color:#d5e2ed!important}
+.installCameraControls,.installClickInfo,.sceneHud{background:rgba(255,255,255,.94)!important;color:#30465b!important;border-color:var(--line2)!important}
+.distanceMeterCard{background:linear-gradient(135deg,#fff,#edf5fa)!important;border-color:var(--line2)!important;color:var(--text)!important}
+.archArrow,.archNote,.photoCard small{color:var(--muted)!important}
+.photoCard,.posterPhotoCard{background:#fff!important;border:1px solid var(--line)!important;color:var(--text)!important}
+.posterPhotoCard img{display:block!important;width:100%!important;height:auto!important;max-height:560px!important;object-fit:contain!important;background:#fff!important;border-radius:10px}
+.viewHead,.panelHead,.sectionTitle,.labHead,.lowerHead,.controlHead{border-color:var(--line)!important}
+hr{border-color:var(--line)!important}
+canvas{border-radius:10px}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
