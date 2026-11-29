@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#f4efe6" />
+<meta name="theme-color" content="#080e17" />
 <title>Smart Window Protection | Engineering Digital Twin</title>
 <style>
 :root{--bg:#080e17;--shell:#0d1724;--panel:#111e2d;--panel2:#162638;--panel3:#1a2d41;--line:#263a4f;--line2:#344c63;--text:#edf4fa;--muted:#8fa4b8;--muted2:#b7c7d5;--cyan:#47c8e8;--blue:#6ba8ff;--green:#83d65a;--amber:#ffc15a;--red:#ff6670;--purple:#ad94ff;--shadow:0 16px 40px #0004}
@@ -132,6 +132,37 @@ html,body{background:var(--bg)!important;color:var(--text)!important}
 .outputState.on{background:#fdebf0!important;border-color:#e8aab9!important}
 .outputState.on b{color:#b52d55!important}
 @media(max-width:800px){.rail{background:#f8f2e9!important}.topbar{background:#fffaf4!important}}
+
+
+/* Unified midnight engineering theme — keeps every module aligned with the app shell. */
+:root{
+ --bg:#080e17;--shell:#0d1724;--panel:#111e2d;--panel2:#162638;--panel3:#1a2d41;
+ --line:#263a4f;--line2:#344c63;--text:#edf4fa;--muted:#8fa4b8;--muted2:#b7c7d5;
+ --cyan:#47c8e8;--blue:#6ba8ff;--green:#83d65a;--amber:#ffc15a;--red:#ff6670;--purple:#ad94ff;
+ --shadow:0 16px 40px #0004;
+}
+html,body{background:var(--bg);color:var(--text)}
+.rail,.topbar{background:var(--shell);border-color:var(--line)}
+.content{background:transparent}
+.viewPanel,.inspector,.lowerPanel,.infoCard,.panel,.card,.modal,.dialog,
+.installPanel,.installInspector,.installCard,.simPanel,.simCard{
+ background:var(--panel);border-color:var(--line);color:var(--text)
+}
+.kpi,.projectRef,.infoBox,.metricCard,.outputState,.installFlowNode,
+.controlCard,.readoutCard,.sensorCard,.statusCard{
+ background:linear-gradient(145deg,var(--panel2),var(--panel));border-color:var(--line);color:var(--text)
+}
+.btn,.zoomBtn{background:var(--panel2);border-color:var(--line2);color:var(--text)}
+.btn.ghost{background:var(--shell)}
+.navBtn:hover{background:var(--panel2)}
+.navBtn.active{background:#122d3b;border-color:#28566a;color:#e2faff}
+input,select,textarea{background:var(--shell);color:var(--text);border-color:var(--line2)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+.installCameraControls{background:#0d1724f2;border-color:var(--line2)}
+.installClickInfo{background:#0d1724f2;border-color:var(--line2);border-left-color:var(--cyan)}
+.distanceMeterCard{background:linear-gradient(135deg,var(--panel2),var(--shell));border-color:var(--line2)}
+.viewHead,.panelHead,.sectionHead{border-color:var(--line)}
+hr{border-color:var(--line)}
 
 </style>
 <script type="importmap">
@@ -657,7 +688,7 @@ function buildInstallationScene(){
 function setupRenderer(canvasId,viewportId,sceneMode){
  const canvas=$(canvasId),viewport=$(viewportId);const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
- const scene=new THREE.Scene();scene.background=new THREE.Color(0x122336);scene.fog=new THREE.Fog(0x122336,24,65);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x080e17);scene.fog=new THREE.Fog(0x080e17,24,65);
  scene.add(new THREE.HemisphereLight(0xdceeff,0x28384a,2.1));
  const key=new THREE.DirectionalLight(0xffffff,2.3);key.position.set(-7,12,9);key.castShadow=true;scene.add(key);
  const fill=new THREE.DirectionalLight(0x75c7ed,.8);fill.position.set(9,6,-8);scene.add(fill);
