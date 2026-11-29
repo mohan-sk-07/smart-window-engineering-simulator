@@ -349,6 +349,61 @@ h3,.viewHead b,.labHead b,.lowerHead b{font-size:16px!important;line-height:1.4}
 .installInspector .installDetailRow b{max-width:62%}
 .installCalloutStrip{min-height:48px;align-items:center}
 
+
+/* Bright, readable interface theme — deliberately excludes the 3D simulation floor/canvas */
+:root{--bg:#f4f7fb;--shell:#fff;--panel:#fff;--panel2:#f8fbff;--panel3:#edf4fa;--line:#dce6ef;--line2:#c8d7e5;--text:#24384d;--muted:#536b82;--muted2:#435b72;--shadow:0 8px 24px rgba(45,72,98,.07)}
+html,body{background:#f4f7fb!important;color:#24384d!important}
+.rail,.topbar{background:#fff!important;color:#24384d!important;border-color:#dce6ef!important}
+.navBtn{color:#405970!important}
+.navBtn:hover,.navBtn.active{background:#e8f3fa!important;color:#176d88!important;border-color:#c7e0ed!important}
+.projectRef,.statusPill,.modePill,.btn,.miniBtn,.windowBtn,.partBtn,.preset,
+.kpi,.outputState,.event,.detailBox,.specCell,.sourceLinks a,.photoCard,.archNode,
+.resultBox,.algoStep,.toast,.signalBar,.progress,.tag,.stateBadge,
+.installPartBtn,.installDetail,.installCalloutStrip,.installFlowNode,
+.distanceMeterCard,.triggerBadge,.installCameraControls,.installClickInfo,
+.zoomBtn,.installInspector,.installPanel,.installCard,.installActions,
+.installOutputMini,.inspector,.panel,.card,.infoCard,.lowerPanel,.viewPanel,
+.labPanel,.testPanel,.modal,.dialog,.metricCard,.controlCard,.readoutCard,
+.sensorCard,.statusCard,.infoBox,.detailBox,.resultBox,.posterPhotoCard{
+ background:#fff!important;color:#29445c!important;border-color:#d8e3ed!important;
+ box-shadow:0 5px 18px rgba(45,72,98,.055)
+}
+.kpi,.outputState,.event,.detailBox,.specCell,.photoCard,.archNode,.resultBox,
+.algoStep,.installPartBtn,.installDetail,.installCalloutStrip,.installFlowNode,
+.installInspector,.installPanel,.installCard,.installActions,.installOutputMini,
+.panel,.card,.infoCard,.lowerPanel,.viewPanel,.labPanel,.testPanel,.metricCard,
+.controlCard,.readoutCard,.sensorCard,.statusCard,.infoBox,.posterPhotoCard{
+ background:linear-gradient(145deg,#fff 0%,#f3f7fb 100%)!important
+}
+h1,h2,h3,h4,h5,b,strong,label,.pageTitle,.sectionTitle,.viewHead b,.labHead b,.lowerHead b{color:#24384d!important}
+p,li,small,.muted,.crumb,.viewIntro,.intro p,.footerNote,.railFoot,.brandSub,
+.railLabel,.navLabel,.archNote,.archArrow,.photoCard small,.installPartBtn small,
+.installDetailRow span,.installDetailRow b,.installCalloutStrip,.installFlowNode b,
+.installFlowNode small,.installInspector .muted{color:#536b82!important}
+.installDetailRow span,.installDetailRow b{font-size:14px!important;line-height:1.55!important}
+.installDetailRow b{color:#29445c!important;font-weight:650!important}
+.installPartBtn,.installPartBtn b{color:#29445c!important;font-size:14px!important}
+.installPartBtn small{font-size:13px!important;color:#536b82!important}
+.installPartBtn.active,.windowBtn.active,.partBtn.active,.miniBtn.active{background:#e8f3fa!important;color:#176d88!important;border-color:#a9cfdf!important}
+.btn,.miniBtn,.windowBtn,.partBtn,.preset,.zoomBtn{background:#edf4f9!important;color:#29445c!important;border-color:#cbdbe8!important;font-size:14px!important}
+.btn.primary,.primary{background:#dff0f7!important;color:#176b88!important}
+input,select,textarea{background:#fff!important;color:#24384d!important;border-color:#c8d7e5!important;font-size:14px!important}
+input::placeholder,textarea::placeholder{color:#71869a!important}
+small{font-size:13px!important;line-height:1.5!important}
+p,li,.navLabel,.railFoot,.crumb,.viewIntro,.intro p,button{font-size:14px}
+.pageTitle,h1{font-size:clamp(22px,2vw,28px)!important;line-height:1.3}
+.sectionTitle,h2{font-size:19px!important;line-height:1.4}
+h3,.viewHead b,.labHead b,.lowerHead b{font-size:16px!important;line-height:1.4}
+/* Keep simulation rendering untouched; only make its HTML controls/overlays readable */
+.installViewport{background:radial-gradient(ellipse at 50% 42%,#243e52 0,#122638 55%,#091522 100%)!important}
+.viewport{background:radial-gradient(ellipse at 48% 43%,#21394e 0,#122437 52%,#0b1623 100%)!important}
+.labCanvas{background:radial-gradient(ellipse at center,#203a50,#0c1928 72%)!important}
+.sceneLegend,.sceneTip,.installCameraControls,.installClickInfo{
+ background:rgba(255,255,255,.97)!important;color:#29445c!important;border:1px solid #cbd9e5!important;
+ text-shadow:none!important;box-shadow:0 4px 15px rgba(45,72,98,.09)!important
+}
+.sceneLegend *,.sceneTip *,.installCameraControls *,.installClickInfo *{color:#29445c!important;text-shadow:none!important;font-size:13px!important}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -539,9 +594,9 @@ function addCylinder(parent,rTop,rBottom,height,segments,x,y,z,material,rotation
   const m=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,height,segments),material);
   m.position.set(x,y,z);m.rotation.x=rotationX;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
-function addTextSprite(text,scale=1,color='#23384d'){
+function addTextSprite(text,scale=1,color='#dff7ff'){
   const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');
-  ctx.clearRect(0,0,512,128);ctx.fillStyle='#ffffffee';ctx.strokeStyle='#c5d5e2';ctx.lineWidth=3;roundRect(ctx,8,8,496,112,15);ctx.fill();ctx.stroke();
+  ctx.clearRect(0,0,512,128);ctx.fillStyle='#081521dd';ctx.strokeStyle='#4d718a';ctx.lineWidth=3;roundRect(ctx,8,8,496,112,15);ctx.fill();ctx.stroke();
   ctx.fillStyle=color;ctx.font='bold 34px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,65);
   const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(2.6*scale,.65*scale,1);return sp;
 }
@@ -610,7 +665,7 @@ function setSensorExploded(model,on){
 // ----------------------------- BUS MODEL -----------------------------
 function buildBus(){
  busGroup=new THREE.Group();
- const shell=mat(0xdfe7e8,.37,.12),accent=mat(0x1b6f85,.4,.24),lower=mat(0x9aaab5,.6,.1),rubber=mat(0x65727d,.88,.02),glass=new THREE.MeshPhysicalMaterial({color:0xa8cbd9,roughness:.24,metalness:.08,transparent:true,opacity:.72}),chrome=mat(0xb6c4cd,.25,.76),lamp=mat(0xffdf98,.2,.25,{emissive:0x765022,emissiveIntensity:.28});
+ const shell=mat(0xdfe7e8,.37,.12),accent=mat(0x1b6f85,.4,.24),lower=mat(0x233340,.6,.1),rubber=mat(0x111820,.88,.02),glass=new THREE.MeshPhysicalMaterial({color:0x1c526a,roughness:.18,metalness:.18,transparent:true,opacity:.86}),chrome=mat(0xb6c4cd,.25,.76),lamp=mat(0xffdf98,.2,.25,{emissive:0x765022,emissiveIntensity:.28});
  // main body / chassis / roof
  addBox(busGroup,12.1,2.4,2.55,0,1.85,0,shell);
  addBox(busGroup,12.18,.55,2.6,0,.62,0,lower);
@@ -649,7 +704,7 @@ function buildBus(){
  for(const x of [5.55,-5.55]){addBox(busGroup,.08,.48,.09,x,2.55,1.39,lower);addBox(busGroup,.32,.18,.12,x,2.82,1.53,chrome);addBox(busGroup,.28,.14,.03,x,2.82,1.61,glass);}
  // destination board and side typography plaque
  addBox(busGroup,1.5,.28,.05,4.65,2.92,1.31,mat(0x132331));
- const route=addTextSprite('SMART TRANSIT',.30,'#23435a');route.position.set(4.65,2.93,1.4);busGroup.add(route);
+ const route=addTextSprite('SMART TRANSIT',.30,'#b6edff');route.position.set(4.65,2.93,1.4);busGroup.add(route);
  // wheel sets - cylinders axis along z
  for(const x of [-4.35,4.1])for(const z of [-1.27,1.27]){
   const tire=addCylinder(busGroup,.66,.66,.28,40,x,.67,z,rubber);
@@ -673,7 +728,7 @@ function buildBus(){
 // ----------------------------- SENSOR LAB SCENE -----------------------------
 function buildSensorLab(){
  sensorLabGroup=new THREE.Group();
- const pad=addBox(sensorLabGroup,4.8,.12,3.4,0,-1.15,0,mat(0xd5e1ea,.65,.05));
+ const pad=addBox(sensorLabGroup,4.8,.12,3.4,0,-1.15,0,mat(0x172b3e,.65,.05));
  sensorModel=createHCSR04(sensorLabGroup,2.5);
  sensorModel.root.position.set(0,.1,0);
  setSensorExploded(sensorModel,true);
@@ -873,12 +928,12 @@ function buildInstallationScene(){
 function setupRenderer(canvasId,viewportId,sceneMode){
  const canvas=$(canvasId),viewport=$(viewportId);const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
- const scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf1f7);scene.fog=new THREE.Fog(0xeaf1f7,24,65);
- scene.add(new THREE.HemisphereLight(0xffffff,0xcbd6df,2.1));
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x122336);scene.fog=new THREE.Fog(0x122336,24,65);
+ scene.add(new THREE.HemisphereLight(0xdceeff,0x28384a,2.1));
  const key=new THREE.DirectionalLight(0xffffff,2.3);key.position.set(-7,12,9);key.castShadow=true;scene.add(key);
  const fill=new THREE.DirectionalLight(0x75c7ed,.8);fill.position.set(9,6,-8);scene.add(fill);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0xe2eaf1,.9,.02));ground.rotation.x=-Math.PI/2;ground.position.y=-.19;ground.receiveShadow=true;scene.add(ground);
- const grid=new THREE.GridHelper(100,70,0xb6c6d5,0xd0dbe5);grid.position.y=-.175;scene.add(grid);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0x162638,.9,.02));ground.rotation.x=-Math.PI/2;ground.position.y=-.19;ground.receiveShadow=true;scene.add(ground);
+ const grid=new THREE.GridHelper(100,70,0x3a5368,0x243a50);grid.position.y=-.175;scene.add(grid);
  const camera=new THREE.PerspectiveCamera(42,1,.1,150);camera.position.set(10,7,13);
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,1.5,0);controls.minDistance=4;controls.maxDistance=34;controls.maxPolarAngle=Math.PI*.49;
  const resize=()=>{const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(viewport);resize();
