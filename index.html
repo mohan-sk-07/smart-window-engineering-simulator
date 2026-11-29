@@ -235,6 +235,77 @@ input::placeholder,textarea::placeholder{color:#667b90!important}
 .labCanvas canvas,.viewport canvas,.installViewport canvas{background:#13283c}
 .posterPhotoCard img{display:block!important;visibility:visible!important;opacity:1!important;min-height:160px!important;width:100%!important;height:auto!important;max-height:560px!important;object-fit:contain!important}
 
+
+/* FINAL GLOBAL THEME — bright, friendly, readable in every workspace */
+:root{
+ --bg:#f4f7fb;--shell:#ffffff;--panel:#ffffff;--panel2:#f8fbff;--panel3:#edf4fa;
+ --line:#dce6ef;--line2:#c8d7e5;--text:#24384d;--muted:#5e7185;--muted2:#485f75;
+ --cyan:#168eaa;--blue:#4c83bd;--green:#39845b;--amber:#a96c19;--red:#bd4b57;--purple:#7862aa;
+ --shadow:0 10px 28px rgba(55,82,108,.09)
+}
+html,body{background:linear-gradient(135deg,#f7faff 0%,#edf3f8 54%,#fbfcfe 100%)!important;color:#24384d!important;font-size:15px}
+body,.app,.main,.content,.workspace,.view,.rail,.topbar,header,aside,main,section,article,
+.viewPanel,.inspector,.lowerPanel,.infoCard,.panel,.card,.modal,.dialog,.labPanel,
+.installPanel,.installInspector,.installCard,.simPanel,.simCard,.testPanel,.kpi,
+.projectRef,.infoBox,.metricCard,.outputState,.installFlowNode,.controlCard,.readoutCard,
+.sensorCard,.statusCard,.specCell,.detailBox,.resultBox,.archNode,.photoCard,.posterPhotoCard{
+ color:#24384d!important
+}
+.rail,.topbar{background:rgba(255,255,255,.97)!important;border-color:#dce6ef!important}
+.rail{box-shadow:4px 0 22px rgba(55,82,108,.05)}
+.brandName,.pageTitle,.sectionTitle,.viewHead b,.labHead b,.lowerHead b,
+h1,h2,h3,h4,h5,b,strong,label{color:#24384d}
+.brandSub,.railLabel,.navLabel,.crumb,.muted,.viewIntro,.intro p,.footerNote,
+.railFoot,.archNote,.archArrow,.photoCard small,.posterPhotoCard small,
+small,.kpiHead,.viewHead small,.labHead small{color:#5e7185!important}
+.viewPanel,.inspector,.lowerPanel,.infoCard,.panel,.card,.modal,.dialog,.labPanel,
+.installPanel,.installInspector,.installCard,.simPanel,.simCard,.testPanel{
+ background:rgba(255,255,255,.97)!important;border-color:#dce6ef!important;box-shadow:var(--shadow)
+}
+.kpi,.projectRef,.infoBox,.metricCard,.outputState,.installFlowNode,.controlCard,
+.readoutCard,.sensorCard,.statusCard,.specCell,.detailBox,.resultBox,.archNode,
+.photoCard,.posterPhotoCard{
+ background:linear-gradient(145deg,#ffffff 0%,#f2f7fc 100%)!important;border-color:#dce6ef!important
+}
+.navBtn{color:#485f75!important}
+.navBtn:hover,.navBtn.active{background:#e8f3fa!important;color:#176d88!important;border-color:#c7e0ed!important}
+.btn,.zoomBtn,.miniBtn,.partBtn,.installPartBtn,.windowBtn,.preset{
+ background:#f0f6fb!important;border-color:#cbdbe8!important;color:#344f67!important
+}
+.btn:hover,.zoomBtn:hover,.miniBtn:hover,.partBtn:hover,.installPartBtn:hover,.windowBtn:hover,.preset:hover{background:#e3eff8!important}
+.btn.primary,.primary{background:#dff0f7!important;color:#176b88!important;border-color:#b8dce9!important}
+input,select,textarea{background:#fff!important;color:#24384d!important;border-color:#c8d7e5!important;font-size:14px}
+input::placeholder,textarea::placeholder{color:#77899a!important}
+.tag,.modePill,.statusPill,.stateBadge,.timeTag{background:#edf4f9!important;color:#405f78!important;border-color:#d5e2ed!important}
+.viewHead,.panelHead,.sectionTitle,.labHead,.lowerHead,.controlHead{border-color:#dce6ef!important}
+hr{border-color:#dce6ef!important}
+/* No dark panels in any simulator or 3D work area */
+.viewport,.labCanvas,.installViewport,.sceneStage,.canvasWrap,.simulationStage{
+ background:linear-gradient(145deg,#f0f6fb,#e4edf5)!important;color:#24384d!important;border-color:#d4e0eb!important
+}
+canvas{background:#eaf1f7!important;border-radius:10px}
+.installCameraControls,.installClickInfo,.sceneHud,.sceneLegend,.sceneTip{
+ background:rgba(255,255,255,.96)!important;color:#344b61!important;border:1px solid #cfdeea!important;
+ text-shadow:none!important;box-shadow:0 4px 14px rgba(45,72,98,.08)
+}
+.sceneHud b,.sceneHud strong,.sceneHud small,.sceneLegend,.sceneTip,
+.viewport .legend,.viewport .tip,.installViewport .legend,.installViewport .tip{
+ color:#344b61!important;text-shadow:none!important
+}
+.distanceMeterCard{background:linear-gradient(135deg,#fff,#edf5fa)!important;border-color:#cbdbe8!important;color:#24384d!important}
+/* Friendly readable type: avoid tiny labels and low-contrast supporting text */
+body{line-height:1.55}
+p,li,.navLabel,.railFoot,.crumb,.viewIntro,.intro p,.dataRow span,.dataRow b,
+.kpiHead,.kpi small,.tag,.statusPill,.modePill,.stateBadge,.timeTag,
+button,input,select,textarea{font-size:14px}
+small,.brandSub,.railLabel,.viewHead small,.labHead small,.photoCard small,.posterPhotoCard small{
+ font-size:12px!important;line-height:1.45
+}
+button{font-weight:600}
+.pageTitle,h1{font-size:clamp(22px,2vw,28px)!important;line-height:1.25}
+.sectionTitle,h2{font-size:18px!important;line-height:1.35}
+h3,.viewHead b,.labHead b,.lowerHead b{font-size:16px!important;line-height:1.4}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -759,7 +830,7 @@ function buildInstallationScene(){
 function setupRenderer(canvasId,viewportId,sceneMode){
  const canvas=$(canvasId),viewport=$(viewportId);const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
- const scene=new THREE.Scene();scene.background=new THREE.Color(0x080e17);scene.fog=new THREE.Fog(0x080e17,24,65);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf1f7);scene.fog=new THREE.Fog(0xeaf1f7,24,65);
  scene.add(new THREE.HemisphereLight(0xdceeff,0x28384a,2.1));
  const key=new THREE.DirectionalLight(0xffffff,2.3);key.position.set(-7,12,9);key.castShadow=true;scene.add(key);
  const fill=new THREE.DirectionalLight(0x75c7ed,.8);fill.position.set(9,6,-8);scene.add(fill);
