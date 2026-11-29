@@ -1343,7 +1343,23 @@ $('clearArchive').onclick=()=>{if(!ui.events.length)return;ui.events=[];renderEv
 function setReadoutState(title,description,measurement,decision,output,lcd){$('resultTitle').textContent=title;$('resultDescription').textContent=description;$('measureState').textContent=measurement;$('decisionState').textContent=decision;$('outputResult').textContent=output;$('lcdResult').textContent=lcd;}
 function setTestOutput(on){$('testLed').classList.toggle('on',on);$('testBuzzer').classList.toggle('on',on);$('testLed').innerHTML='<small>LED OUTPUT</small><b>'+(on?'● ON · ALERT':'● OFF · NORMAL')+'</b>';$('testBuzzer').innerHTML='<small>BUZZER OUTPUT</small><b>'+(on?'◖ ON · ACTIVE':'◌ OFF')+'</b>';}
 function stopRun(){ui.runToken++;ui.running=false;if(testTimer){clearTimeout(testTimer);testTimer=null;}if(animationTimer){clearInterval(animationTimer);animationTimer=null;}$('runValidation').disabled=false;$('testProgress').style.width='0%';objectGroup.visible=false;if(installationIntrusionGroup)installationIntrusionGroup.visible=false;}
-function setObjectForWindow(i,distance){const w=windowMeshes[i];const z=1.65+Math.max(0,Math.min(1.5,(distance-2)/148*1.5));objectGroup.position.set(w.x,2.13,z);objectGroup.visible=true;if(installationIntrusionGroup){installationIntrusionGroup.position.set(w.x,2.13,z);installationIntrusionGroup.visible=true;}}
+function setObjectForWindow(i,distance){
+ const w=windowMeshes[i];
+ // The HC-SR04 transducers face +Z. Place the hand's nearest surface at
+ // the selected measured distance from the actual sensor face.
+ const distanceMeters=THREE.MathUtils.clamp(Number(distance)||0,0,150)/100;
+ const handNearEdgeOffset=.015;
+ const mainSensorFaceZ=1.39+(.354*.43);
+ const installationSensorFaceZ=1.63+(.354*.58);
+ const mainHandZ=mainSensorFaceZ+distanceMeters-handNearEdgeOffset;
+ const installationHandZ=installationSensorFaceZ+distanceMeters-handNearEdgeOffset;
+ objectGroup.position.set(w.x,2.13,mainHandZ);
+ objectGroup.visible=true;
+ if(installationIntrusionGroup){
+  installationIntrusionGroup.position.set(w.x,2.13,installationHandZ);
+  installationIntrusionGroup.visible=true;
+ }
+}
 function runScenario({windowIndex=ui.selected,distance=45,duration=450,threshold=30}={}){
  stopRun();const token=ui.runToken;ui.running=true;$('runValidation').disabled=true;
  ui.selected=windowIndex;selectWindow(windowIndex);ui.distance=distance;ui.duration=duration;ui.threshold=threshold;syncTestControls();
