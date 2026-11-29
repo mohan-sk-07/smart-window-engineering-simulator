@@ -518,6 +518,53 @@ h3,.viewHead b,.labHead b,.lowerHead b{font-size:16px!important;line-height:1.4}
  .installViewport .sceneTip{display:none}
  .installViewport .sceneLegend{left:9px;bottom:9px;right:9px}
 }
+
+/* Readability refinement: slightly larger, consistent text across all panels.
+   Does not alter the simulation floor, canvas geometry, or sensor behaviour. */
+.view p,.view li,.view .muted,.view .archNote,.view .archArrow,
+.view .dataRow,.view .event,.view .footerNote{
+  font-size:15px!important;
+  line-height:1.55!important;
+}
+.view small,.view .labHead small,.view .viewHead small,
+.view .specCell small,.view .photoCard small,.view .posterPhotoCard small{
+  font-size:13.5px!important;
+  line-height:1.5!important;
+}
+.sourceLinks{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  gap:10px 14px!important;
+  padding:10px 13px!important;
+}
+.sourceLinks a{
+  display:inline-flex!important;
+  align-items:center!important;
+  font-size:15px!important;
+  line-height:1.5!important;
+  font-weight:650!important;
+  padding:7px 9px!important;
+  border-radius:6px!important;
+  text-decoration:underline!important;
+  text-underline-offset:3px!important;
+}
+.pinTable th,.pinTable td,.archiveTable th,.archiveTable td{
+  font-size:14px!important;
+  line-height:1.5!important;
+}
+.specCell small,.specCell b{line-height:1.5!important}
+.archNode b{font-size:14px!important;line-height:1.45!important}
+.archNode small{font-size:14px!important;line-height:1.55!important}
+.partBtn b,.partBtn span{font-size:14px!important;line-height:1.45!important}
+.partBtn{padding:11px!important}
+.tag,.statusPill,.modePill,.stateBadge{font-size:13px!important;line-height:1.4!important}
+.controlHead,.control label,.control output{font-size:14px!important;line-height:1.5!important}
+.kpiHead,.kpi small{font-size:13px!important;line-height:1.45!important}
+@media(max-width:600px){
+  .sourceLinks a{font-size:14px!important}
+  .view p,.view li,.view .muted,.view .archNote{font-size:14px!important}
+}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
