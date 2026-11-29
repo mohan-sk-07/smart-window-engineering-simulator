@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0a111b" />
+<title>Smart Window Protection | Engineering Digital Twin</title>
+<style>
+:root{--bg:#080e17;--shell:#0d1724;--panel:#111e2d;--panel2:#162638;--panel3:#1a2d41;--line:#263a4f;--line2:#344c63;--text:#edf4fa;--muted:#8fa4b8;--muted2:#b7c7d5;--cyan:#47c8e8;--blue:#6ba8ff;--green:#83d65a;--amber:#ffc15a;--red:#ff6670;--purple:#ad94ff;--shadow:0 16px 40px #0004}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}body{min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.app{min-height:100vh;display:grid;grid-template-columns:228px minmax(0,1fr)}
+.rail{background:#0a121d;border-right:1px solid var(--line);padding:18px 13px;display:flex;flex-direction:column;gap:20px;min-height:100vh;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:11px;align-items:center;padding:3px 8px 16px;border-bottom:1px solid var(--line)}.brandMark{width:38px;height:38px;border-radius:11px;background:linear-gradient(140deg,#a4eb63,#31c2dc);display:grid;place-items:center;color:#10200d;font-weight:950;letter-spacing:-1px;font-size:13px}.brandName{font-size:12px;font-weight:850;letter-spacing:.65px;line-height:1.35}.brandSub{font-size:9px;color:var(--muted);margin-top:4px;letter-spacing:.6px}
+.railLabel{font-size:9px;color:#6e8499;letter-spacing:1.5px;font-weight:800;padding:0 9px 7px}.nav{display:flex;flex-direction:column;gap:5px}.navBtn{width:100%;display:flex;align-items:center;gap:10px;border:1px solid transparent;background:transparent;color:#9fb2c5;padding:11px 10px;border-radius:8px;text-align:left;font-size:11px;font-weight:700}.navBtn .ico{width:19px;text-align:center;font-size:14px;color:#7993aa}.navBtn:hover{background:#122033;color:#e6f1fa}.navBtn.active{background:#122d3b;border-color:#28566a;color:#e2faff;box-shadow:inset 3px 0 0 var(--cyan)}.navBtn.active .ico{color:var(--cyan)}
+.railBottom{margin-top:auto;display:flex;flex-direction:column;gap:10px}.projectRef{background:#101e2d;border:1px solid var(--line);border-radius:9px;padding:11px}.projectRef small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}.projectRef b{display:block;font-size:11px;margin-top:5px}.projectRef span{display:block;font-size:9px;color:#8da4b8;margin-top:4px;line-height:1.45}.railFoot{color:#61778d;font-size:9px;line-height:1.5;padding:0 7px}
+.main{min-width:0}.topbar{height:67px;background:#0c1622;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 23px;position:sticky;top:0;z-index:20}.crumb{font-size:10px;color:var(--muted);letter-spacing:.9px}.pageTitle{font-size:14px;font-weight:800;margin-top:4px;letter-spacing:.2px}.topRight{display:flex;align-items:center;gap:9px}.statusPill,.modePill{padding:7px 10px;border-radius:6px;font-size:9px;font-weight:850;letter-spacing:.9px}.statusPill{color:#b8f5c2;background:#11291f;border:1px solid #28583a}.statusPill.alert{color:#ffb2b7;background:#351b24;border-color:#75343e}.modePill{background:#152335;border:1px solid #2a3c51;color:#a9bacb}.timeTag{color:#8094a9;font:10px ui-monospace,monospace}
+.content{padding:17px 19px 28px;max-width:1750px;margin:0 auto}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin:2px 0 14px}.intro h1{font-size:20px;letter-spacing:-.35px;margin:0}.intro p{font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5}.introActions{display:flex;gap:7px;flex-wrap:wrap}.btn{border:1px solid var(--line2);background:#17283a;color:#deebf5;padding:9px 12px;border-radius:7px;font-size:10px;font-weight:800;letter-spacing:.35px}.btn:hover{filter:brightness(1.14)}.btn.primary{background:var(--green);color:#0e1b08;border-color:var(--green)}.btn.alert{color:#ffc2c6;border-color:#75343e;background:#351b24}.btn.ghost{background:#101c2b}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:13px}.kpi{background:linear-gradient(145deg,#132234,#101c2a);border:1px solid var(--line);border-radius:9px;padding:12px 13px;min-width:0}.kpiHead{display:flex;align-items:center;justify-content:space-between;color:#94a9bc;font-size:9px;text-transform:uppercase;letter-spacing:1px}.kpiIcon{color:var(--cyan);font-size:13px}.kpi strong{display:block;font:700 22px ui-monospace,monospace;margin-top:8px;letter-spacing:-.8px}.kpi small{display:block;color:#7f95a9;font-size:9px;margin-top:5px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:stretch}.viewPanel,.inspector,.lowerPanel,.infoCard{background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow)}.viewPanel{overflow:hidden;min-width:0}.viewHead{height:53px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;border-bottom:1px solid var(--line);gap:10px}.viewHeadLeft{min-width:0}.viewHead strong{font-size:11px;letter-spacing:.55px}.viewHead small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.viewHeadRight{display:flex;gap:6px;flex-wrap:wrap}.miniBtn{border:1px solid #334b62;background:#152639;color:#b9cad8;border-radius:6px;padding:7px 9px;font-size:9px;font-weight:800}.miniBtn.active{border-color:#3a8aa2;color:#dffaff;background:#153343}.viewport{height:550px;position:relative;background:radial-gradient(ellipse at 48% 43%,#21394e 0,#122437 52%,#0b1623 100%);overflow:hidden}.viewport canvas{display:block;width:100%;height:100%}.sceneHud{position:absolute;top:13px;left:14px;pointer-events:none}.sceneHud b{font-size:9px;letter-spacing:1.1px}.sceneHud small{display:block;color:#9eb3c6;font-size:9px;margin-top:5px}.sceneLegend{position:absolute;bottom:12px;left:13px;display:flex;gap:12px;flex-wrap:wrap;padding:8px 10px;background:#091521d9;border:1px solid #34495d;border-radius:6px;color:#c2d1dd;font-size:9px;pointer-events:none}.legendDot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.sceneTip{position:absolute;right:13px;bottom:13px;color:#b2c1ce;background:#091521d9;border:1px solid #34495d;border-radius:6px;padding:8px 10px;font-size:9px;pointer-events:none}
+.inspector{padding:14px;display:flex;flex-direction:column;gap:13px;min-width:0}.inspectorHead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.eyebrow{font-size:9px;color:var(--cyan);font-weight:900;letter-spacing:1.4px}.inspector h2{font-size:15px;margin:5px 0 4px}.muted{color:var(--muted);font-size:10px;line-height:1.5}.stateBadge{border:1px solid #326b48;background:#122b20;color:#aef0b9;padding:6px 8px;border-radius:5px;font-size:9px;font-weight:900;letter-spacing:.7px;white-space:nowrap}.stateBadge.alert{border-color:#83404a;background:#3a1d27;color:#ffb8bd}.stateBadge.filtered{border-color:#80612d;background:#342918;color:#ffdd96}.sep{height:1px;background:var(--line);margin:0 -1px}.sectionTitle{font-size:9px;color:#c3d1de;font-weight:850;letter-spacing:1px;text-transform:uppercase;margin:0 0 9px}.windowGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.windowBtn{border:1px solid #30455b;background:#142538;color:#aec0d0;border-radius:6px;padding:9px 4px;font-size:10px;font-weight:800}.windowBtn.active{border-color:var(--cyan);background:#123345;color:#e1fbff}.windowBtn.alert{border-color:#7c343e;color:#ffb6ba;background:#321a24}.dataRows{display:flex;flex-direction:column;gap:8px}.dataRow{display:flex;justify-content:space-between;gap:10px;font-size:10px}.dataRow span{color:var(--muted)}.dataRow b{font:700 10px ui-monospace,monospace;color:#e3edf5;text-align:right}.signalBar{height:5px;background:#26394b;border-radius:5px;overflow:hidden;margin-top:6px}.signalBar span{display:block;height:100%;width:70%;background:var(--cyan);border-radius:5px;transition:width .2s}.lcd{background:#05141b;border:1px solid #326171;border-radius:7px;padding:10px 12px;color:#9af0ff;font:12px/1.8 ui-monospace,monospace;letter-spacing:.7px;box-shadow:inset 0 0 16px #0c718033;min-height:57px;white-space:pre-line}.outputRow{display:grid;grid-template-columns:1fr 1fr;gap:7px}.outputState{border:1px solid #2a4256;background:#142638;border-radius:7px;padding:8px}.outputState small{display:block;color:var(--muted);font-size:8px;letter-spacing:1px}.outputState b{display:block;margin-top:5px;font-size:10px}.outputState.on{border-color:#7d3942;background:#321b24}.outputState.on b{color:#ff9da5}
+.lowerGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:12px;margin-top:12px}.lowerPanel{padding:13px;min-width:0}.lowerHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.lowerHead b{font-size:10px;letter-spacing:.7px}.lowerHead span{font-size:9px;color:var(--muted)}.chartWrap{height:115px;position:relative}.chartWrap canvas{height:100%;width:100%;display:block}.eventList{display:flex;flex-direction:column;gap:6px;max-height:116px;overflow:auto}.event{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;background:#152639;border:1px solid #263e54;border-radius:6px;font-size:9px}.event .eventTime{color:#7890a7;font:9px ui-monospace,monospace;white-space:nowrap}.event .eventMessage{color:#c4d2df;line-height:1.4}.event.bad{border-left:3px solid var(--red)}.event.ok{border-left:3px solid var(--green)}.event.warn{border-left:3px solid var(--amber)}
+.view{display:none}.view.active{display:block}.viewIntro{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:2px 0 13px}.viewIntro h1{font-size:20px;margin:0}.viewIntro p{font-size:11px;color:var(--muted);margin:5px 0 0}.viewGrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(330px,.95fr);gap:12px}.labPanel{background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden;min-width:0}.labCanvas{height:480px;background:radial-gradient(ellipse at center,#203a50,#0c1928 72%);position:relative}.labCanvas canvas{width:100%;height:100%;display:block}.labHead{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.labHead b{font-size:11px}.labHead small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.partList{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;padding:13px}.partBtn{border:1px solid #2d455c;background:#142639;color:#bdcddd;padding:10px;text-align:left;border-radius:7px;font-size:10px}.partBtn.active{border-color:var(--cyan);background:#123545;color:#e1faff}.partBtn b{display:block;font-size:10px;margin-bottom:4px}.partBtn span{color:#8ea4b8;font-size:9px;line-height:1.4}.detailBox{margin:0 13px 13px;border:1px solid #2b4358;border-radius:8px;padding:12px;background:#132437}.detailBox h3{font-size:11px;margin:0 0 6px}.detailBox p{font-size:10px;color:#a6b9c9;line-height:1.55;margin:0}.specGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:13px}.specCell{background:#14263a;border:1px solid #2a4359;border-radius:7px;padding:10px}.specCell small{display:block;color:var(--muted);font-size:8px;letter-spacing:.6px;text-transform:uppercase}.specCell b{display:block;font:700 13px ui-monospace,monospace;margin-top:5px}.pinTable{padding:0 13px 13px;width:100%;border-collapse:collapse}.sourceLinks{display:flex;gap:7px;flex-wrap:wrap;padding:0 13px 13px}.sourceLinks a{color:#8fe8fb;text-decoration:none;border:1px solid #31536b;background:#132b3d;border-radius:5px;padding:7px 9px;font-size:9px}.sourceLinks a:hover{text-decoration:underline}.pinTable th,.pinTable td{text-align:left;padding:8px 9px;border-bottom:1px solid #263c51;font-size:9px}.pinTable th{color:#8da4b7;font-weight:800;letter-spacing:.8px}.pinTable td{color:#cbd8e3}.pinTable td:first-child{font-weight:800;color:var(--cyan)}
+.benchGrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(310px,.85fr);gap:12px}.photoGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:13px}.photoCard{border:1px solid #2a4055;background:#132336;border-radius:8px;overflow:hidden}.photoCard img{width:100%;height:175px;object-fit:cover;display:block;background:#091522}.photoCard div{padding:9px}.photoCard b{font-size:9px}.photoCard small{display:block;color:var(--muted);font-size:8px;margin-top:4px;line-height:1.4}.architecture{padding:14px;display:flex;flex-direction:column;gap:7px}.archNode{padding:10px 12px;border:1px solid #2b455b;border-radius:7px;background:#14273a;text-align:center}.archNode b{font-size:10px}.archNode small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.archArrow{text-align:center;color:var(--cyan);font-size:15px;line-height:1}.archOutputs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.archNote{padding:11px 12px;border:1px dashed #3a5268;border-radius:7px;color:#aabac8;font-size:9px;line-height:1.55;margin:0 13px 13px}
+.testLayout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px}.testPanel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px}.testPanel h3{font-size:11px;margin:0 0 10px}.control{margin:15px 0}.controlHead{display:flex;justify-content:space-between;font-size:10px;color:#b8c9d7}.controlHead b{font-family:ui-monospace,monospace;color:#e7f1f7}.control input{width:100%;accent-color:var(--cyan);margin-top:9px}.presetGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.preset{padding:10px;background:#14273a;color:#d9e6f0;border:1px solid #304b63;border-radius:7px;text-align:left;font-size:9px}.preset b{display:block;font-size:10px;margin-bottom:4px}.preset span{color:var(--muted);line-height:1.4}.resultBox{padding:13px;background:#0e1c2a;border:1px solid #2e465e;border-radius:8px;min-height:130px}.resultBox b{font-size:11px}.resultBox p{font-size:10px;color:#a9bac9;line-height:1.55;margin:7px 0 0}.progress{height:7px;background:#273b4e;border-radius:9px;margin-top:12px;overflow:hidden}.progress span{display:block;width:0;height:100%;background:var(--cyan);transition:width .18s}.infoCard{padding:15px;margin-top:12px}.infoCard h3{font-size:11px;margin:0 0 10px}.algorithm{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.algoStep{border:1px solid #293f54;background:#132437;border-radius:7px;padding:10px}.algoStep small{display:block;color:var(--cyan);font-size:8px;letter-spacing:1px}.algoStep b{display:block;font-size:9px;margin-top:6px}.algoStep span{display:block;color:var(--muted);font-size:8px;line-height:1.45;margin-top:4px}
+.archiveToolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}.archiveTable{width:100%;border-collapse:collapse}.archiveTable th,.archiveTable td{padding:10px 9px;border-bottom:1px solid #263b50;text-align:left;font-size:9px}.archiveTable th{color:#8096aa;letter-spacing:.8px}.archiveTable td{color:#c7d4df}.archiveTable tr:hover td{background:#14263a}.tag{display:inline-block;border:1px solid #365069;border-radius:4px;padding:3px 6px;font-size:8px;color:#b9c9d7}.tag.alert{color:#ffb5bb;border-color:#773a44;background:#321b24}.tag.safe{color:#b7efc1;border-color:#315e42;background:#13291f}.empty{padding:25px;text-align:center;color:var(--muted);font-size:10px}
+.footerNote{font-size:9px;color:#70869a;line-height:1.5;margin:13px 2px 0}.toast{position:fixed;right:20px;bottom:20px;z-index:99;padding:11px 14px;border:1px solid #3b5b71;background:#13283b;color:#e9f5fc;border-radius:8px;box-shadow:var(--shadow);font-size:10px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1250px){.workspace{grid-template-columns:minmax(0,1fr) 310px}.kpis{grid-template-columns:repeat(3,1fr)}.viewGrid,.benchGrid{grid-template-columns:1fr}.labCanvas{height:430px}}
+@media(max-width:900px){.app{grid-template-columns:70px minmax(0,1fr)}.rail{padding:15px 8px}.brand{justify-content:center;padding:0 0 14px}.brandText,.navLabel,.railLabel,.projectRef,.railFoot{display:none}.navBtn{justify-content:center;padding:12px 5px}.navBtn .ico{font-size:17px}.workspace,.testLayout{grid-template-columns:1fr}.inspector{max-height:none}.topbar{padding:0 15px}.timeTag{display:none}.lowerGrid{grid-template-columns:1fr}}
+@media(max-width:600px){.app{grid-template-columns:1fr}.rail{height:auto;min-height:0;position:static;border-right:0;border-bottom:1px solid var(--line);padding:8px;display:block}.brand{display:none}.nav{flex-direction:row;overflow:auto}.navBtn{min-width:45px}.navBtn .navLabel{display:none}.topbar{height:58px}.content{padding:12px}.intro{align-items:flex-start;flex-direction:column}.intro h1,.viewIntro h1{font-size:17px}.kpis{grid-template-columns:repeat(2,1fr)}.viewport{height:420px}.viewHead{height:auto;min-height:52px;padding:9px}.viewHeadRight .miniBtn{padding:6px}.lowerGrid{grid-template-columns:1fr}.algorithm{grid-template-columns:1fr 1fr}.specGrid{grid-template-columns:1fr 1fr}.photoGrid{grid-template-columns:1fr}.photoCard img{height:190px}.archOutputs{grid-template-columns:1fr}.partList{grid-template-columns:1fr 1fr}}
+
+/* Prototype-in-bus installation workspace */
+.installViewport{height:590px;background:radial-gradient(ellipse at 50% 42%,#243e52 0,#122638 55%,#091522 100%)}
+.installWorkspace{grid-template-columns:minmax(0,1.35fr) minmax(310px,.65fr)}
+.installKpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.installPartGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.installPartBtn{background:#142538;border:1px solid #30465b;color:#d8e7f2;border-radius:7px;text-align:left;padding:9px;font-size:10px;min-width:0}
+.installPartBtn b{display:block;font-size:10px}.installPartBtn small{display:block;color:#8fa5b8;font-size:8px;margin-top:4px;line-height:1.35}
+.installPartBtn.active{border-color:var(--amber);background:#30291d;box-shadow:inset 3px 0 0 var(--amber)}
+.installPartBtn.wide{grid-column:1/-1}
+.installDetail{background:#122235;border:1px solid #2b4258;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:9px}
+.installDetailRow{display:flex;justify-content:space-between;gap:10px;font-size:9px;line-height:1.45}.installDetailRow span{color:#8fa4b8}.installDetailRow b{color:#e0edf5;text-align:right;max-width:58%;font-size:9px}
+.installActions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.installCalloutStrip{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;padding:10px 13px;background:#101e2d;border-top:1px solid var(--line);color:#9db1c4;font-size:9px}.installCalloutStrip b{color:var(--cyan);margin-right:5px}
+.installFlow{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}.installFlowNode{background:#142639;border:1px solid #2d455b;border-radius:7px;padding:10px;flex:1;min-width:120px}.installFlowNode b{display:block;color:#dcebf5;font-size:9px;letter-spacing:.5px}.installFlowNode small{display:block;color:#8fa4b8;font-size:8px;margin-top:4px}.installFlow i{color:var(--cyan);font-style:normal;font-weight:900}
+.installOutputMini{display:grid;grid-template-columns:1fr 1fr;gap:7px}.installOutputMini .outputState:last-child{grid-column:1/-1}
+@media(max-width:1100px){.installWorkspace{grid-template-columns:1fr}.installInspector{max-height:none}.installViewport{height:520px}}
+@media(max-width:900px){.installKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.installViewport{height:430px}.installFlow{align-items:stretch}.installFlow i{display:none}.installFlowNode{min-width:42%}.installActions{grid-template-columns:1fr}}
+
+
+/* Live distance meter: threshold and current reading are shown together. */
+.distanceMeterCard{border:1px solid #304a60;background:linear-gradient(135deg,#112538,#0e1d2b);border-radius:8px;padding:11px 12px;margin:-2px 0 14px}
+.distanceMeterHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9px;font-weight:900;letter-spacing:.9px;color:#c9d8e5}
+.triggerBadge{padding:5px 8px;border-radius:5px;font-size:8px;letter-spacing:.7px;white-space:nowrap}
+.triggerBadge.safe{color:#b9f3c1;background:#122d20;border:1px solid #2d6741}
+.triggerBadge.triggered{color:#ffc0c5;background:#3b1d26;border:1px solid #823e49}
+.distanceTrack{height:16px;position:relative;border-radius:99px;margin:16px 8px 9px;background:linear-gradient(90deg,#6b303b 0 var(--threshold-pct),#1c6246 var(--threshold-pct) 100%);border:1px solid #52697c;box-shadow:inset 0 2px 5px #0007}
+.distanceTrack:before{content:"UNSAFE";position:absolute;left:8px;top:19px;color:#ff9ba4;font-size:7px;letter-spacing:.6px}
+.distanceTrack:after{content:"SAFE RANGE";position:absolute;right:8px;top:19px;color:#9be4ad;font-size:7px;letter-spacing:.6px}
+.distanceCurrentMarker{position:absolute;z-index:2;top:-7px;bottom:-7px;width:3px;background:#fff;transform:translateX(-50%);box-shadow:0 0 0 2px #0c1722,0 0 10px #fff9;border-radius:3px}
+.distanceCurrentMarker:before{content:"";position:absolute;left:50%;top:-4px;width:10px;height:10px;border-radius:50%;background:#fff;transform:translateX(-50%);box-shadow:0 0 0 2px #132538}
+.distanceThresholdMark{position:absolute;top:-9px;bottom:-9px;width:2px;transform:translateX(-50%);background:#ffc15a;z-index:1;box-shadow:0 0 7px #ffc15a88}
+.distanceMeterScale{display:flex;justify-content:space-between;gap:6px;margin-top:27px;font:8px ui-monospace,monospace;color:#8fa6ba}
+.distanceMeterScale span:nth-child(2){color:#ffd58d}.distanceMeterFoot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #2a4054}
+.distanceMeterFoot strong{font:800 17px ui-monospace,monospace;color:#eff8ff}.distanceMeterFoot span{font-size:9px;color:#a8bbcb;text-align:right;line-height:1.4}
+.posterPhotoGrid{grid-template-columns:1fr}.posterPhotoCard img{height:auto;max-height:390px;object-fit:contain;background:#101a28}.posterPhotoCard div{padding:12px}.posterPhotoCard b{font-size:10px}.posterPhotoCard small{font-size:9px;line-height:1.55}
+.installCameraControls{position:absolute;top:13px;right:13px;z-index:8;width:145px;padding:9px;background:#081522eF;border:1px solid #527086;border-radius:9px;box-shadow:0 8px 24px #0008}
+.zoomButtons{display:flex;gap:5px}.zoomBtn{flex:1;min-width:0;padding:7px 5px;border:1px solid #456176;background:#1a3348;color:#ecf7ff;border-radius:6px;font-size:13px;font-weight:900;line-height:1}.zoomBtn:hover{background:#24516b;border-color:#67cde8}.zoomBtn.fit{font-size:8px;letter-spacing:.5px}
+.zoomSliderLabel{display:block;color:#9eb5c8;font-size:8px;letter-spacing:1px;font-weight:900;margin:9px 0 3px}.installCameraControls input{width:100%;accent-color:var(--cyan);margin:2px 0}.zoomHint{font-size:7px;color:#7f99ad;text-align:center}
+.installClickInfo{position:absolute;left:13px;top:58px;z-index:7;max-width:min(420px,calc(100% - 185px));padding:9px 12px;background:#071521ed;border:1px solid #4a7189;border-left:3px solid var(--cyan);border-radius:7px;box-shadow:0 7px 20px #0008;pointer-events:none}
+.installClickInfo b{display:block;color:#dff8ff;font-size:10px;letter-spacing:.45px}.installClickInfo span{display:block;color:#b4c7d7;font-size:9px;line-height:1.45;margin-top:4px}
+.installViewport{height:640px}.installViewport canvas{cursor:grab}.installViewport canvas:active{cursor:grabbing}
+@media(max-width:600px){.installCameraControls{width:125px;right:8px;top:8px}.installClickInfo{left:8px;top:102px;max-width:calc(100% - 145px)}.installViewport{height:480px}.distanceMeterFoot{align-items:flex-start;flex-direction:column}.distanceMeterFoot span{text-align:left}}
+
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div class="app">
+ <aside class="rail">
+  <div class="brand"><div class="brandMark">SW</div><div class="brandText"><div class="brandName">SMART WINDOW<br>PROTECTION</div><div class="brandSub">ENGINEERING DIGITAL TWIN</div></div></div>
+  <div><div class="railLabel">WORKSPACE</div><nav class="nav">
+   <button class="navBtn active" data-page="overview"><span class="ico">◈</span><span class="navLabel">System overview</span></button>
+   <button class="navBtn" data-page="sensor"><span class="ico">◎</span><span class="navLabel">Sensor explorer</span></button>
+   <button class="navBtn" data-page="prototype"><span class="ico">▤</span><span class="navLabel">Prototype bench</span></button>
+   <button class="navBtn" data-page="integration"><span class="ico">▣</span><span class="navLabel">Prototype in bus</span></button>
+   <button class="navBtn" data-page="test"><span class="ico">⌁</span><span class="navLabel">Validation lab</span></button>
+   <button class="navBtn" data-page="archive"><span class="ico">☷</span><span class="navLabel">Event archive</span></button>
+  </nav></div>
+  <div class="railBottom"><div class="projectRef"><small>PROJECT PROFILE</small><b>Smart Window Protection</b><span>Arduino Uno · HC-SR04 · LCD · LED · Buzzer</span></div><div class="railFoot">Design Thinking · Interactive software model<br>Prototype-based academic demonstration</div></div>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div><div class="crumb">ENGINEERING WORKSPACE / <span id="crumb">SYSTEM OVERVIEW</span></div><div class="pageTitle" id="topTitle">Smart Window Protection System</div></div><div class="topRight"><span class="statusPill" id="globalStatus">● SIMULATOR READY</span><span class="modePill">LOCAL SIMULATION</span><span class="timeTag" id="clock">--:--:--</span></div></header>
+  <div class="content">
+   <!-- OVERVIEW -->
+   <section class="view active" id="page-overview">
+    <div class="intro"><div><h1>Bus safety digital twin</h1><p>Interactive bus model with one HC-SR04 module assigned to every passenger window.</p></div><div class="introActions"><button class="btn ghost" id="resetCamera">↺ Reset camera</button><button class="btn primary" id="quickDemo">▶ Run demo sequence</button></div></div>
+    <div class="kpis">
+     <div class="kpi"><div class="kpiHead">Window zones <span class="kpiIcon">▦</span></div><strong>06</strong><small>One sensor module per window</small></div>
+     <div class="kpi"><div class="kpiHead">Sensor modules <span class="kpiIcon">◎</span></div><strong id="kpiSensors">06</strong><small>HC-SR04 · US-W1 to US-W6</small></div>
+     <div class="kpi"><div class="kpiHead">Active alerts <span class="kpiIcon">⚑</span></div><strong id="kpiAlerts">00</strong><small>Current unsafe windows</small></div>
+     <div class="kpi"><div class="kpiHead">Filter window <span class="kpiIcon">◷</span></div><strong>200<span style="font-size:12px;color:#8fa4b8"> ms</span></strong><small>Persistence filter demo rule</small></div>
+     <div class="kpi"><div class="kpiHead">Controller <span class="kpiIcon">▣</span></div><strong style="font-size:17px">UNO</strong><small>Prototype controller platform</small></div>
+    </div>
+    <div class="workspace">
+     <section class="viewPanel"><div class="viewHead"><div class="viewHeadLeft"><strong id="sceneHeading">3D BUS MODEL · EXTERIOR SENSOR PLACEMENT</strong><small id="sceneSub">Select a window or sensor to inspect its component and status.</small></div><div class="viewHeadRight"><button class="miniBtn active" id="camIso">ISOMETRIC</button><button class="miniBtn" id="camSide">SIDE</button><button class="miniBtn" id="showZones">ZONES ON</button></div></div>
+      <div class="viewport" id="mainViewport"><canvas id="mainCanvas"></canvas><div class="sceneHud"><b>LIVE MODEL VIEW / EXTERIOR LEFT SIDE</b><small>Drag to orbit · scroll to zoom · click a window to inspect</small></div><div class="sceneLegend"><span><i class="legendDot" style="background:#63c8ee"></i>HC-SR04 module</span><span><i class="legendDot" style="background:#83d65a"></i>Normal</span><span><i class="legendDot" style="background:#ff6670"></i>Alert</span><span><i class="legendDot" style="background:#ffc15a"></i>Simulated object</span></div><div class="sceneTip">6 windows · 6 complete sensor modules</div></div>
+     </section>
+     <aside class="inspector">
+      <div class="inspectorHead"><div><div class="eyebrow">WINDOW INSPECTOR</div><h2 id="selectedTitle">Window W1</h2><div class="muted">Dedicated ultrasonic module monitoring zone.</div></div><span class="stateBadge" id="windowState">NORMAL</span></div>
+      <div class="sep"></div>
+      <div><div class="sectionTitle">Select monitoring window</div><div class="windowGrid" id="windowGrid"></div></div>
+      <div class="sep"></div>
+      <div><div class="sectionTitle">Sensor identity</div><div class="dataRows"><div class="dataRow"><span>Sensor tag</span><b id="sensorTag">US-W1</b></div><div class="dataRow"><span>Sensor type</span><b>HC-SR04</b></div><div class="dataRow"><span>Module count</span><b>01 / window</b></div><div class="dataRow"><span>Current distance</span><b id="currentDistance">-- cm</b></div><div class="dataRow"><span>Threshold</span><b id="currentThreshold">30 cm</b></div></div></div>
+      <div class="sep"></div>
+      <div><div class="sectionTitle">Prototype output status</div><div class="lcd" id="lcdScreen">SYSTEM NORMAL<br>NO DETECTION</div><div class="outputRow" style="margin-top:8px"><div class="outputState" id="ledState"><small>LED INDICATOR</small><b>● OFF · NORMAL</b></div><div class="outputState" id="buzzerState"><small>BUZZER</small><b>◌ OFF</b></div></div></div>
+      <div class="sep"></div>
+      <div><div class="sectionTitle">Quick simulation</div><div class="dataRows"><div class="dataRow"><span>Test distance</span><b id="quickDistance">45 cm</b></div><div class="dataRow"><span>Persistence</span><b id="quickDuration">250 ms</b></div></div><button class="btn primary" id="quickUnsafe" style="width:100%;margin-top:9px">Simulate unsafe object</button><button class="btn" id="quickReset" style="width:100%;margin-top:6px">Clear selected window</button><div class="muted" style="margin-top:8px">Use Validation Lab for adjustable distance, threshold and persistence tests.</div></div>
+     </aside>
+    </div>
+    <div class="lowerGrid"><section class="lowerPanel"><div class="lowerHead"><b>LIVE DISTANCE TELEMETRY</b><span>Selected sensor · simulated samples</span></div><div class="chartWrap"><canvas id="telemetryChart"></canvas></div></section><section class="lowerPanel"><div class="lowerHead"><b>RECENT SYSTEM EVENTS</b><span id="eventCount">0 records</span></div><div class="eventList" id="recentEvents"><div class="empty">No test events yet. Run a simulation to populate this panel.</div></div></section></div>
+   </section>
+   <!-- SENSOR LAB -->
+   <section class="view" id="page-sensor">
+    <div class="viewIntro"><div><h1>HC-SR04 sensor engineering lab</h1><p>Explore the complete sensor module, its two transducers, PCB electronics, connector and ranging principle.</p></div><div class="introActions"><button class="btn" id="sensorAssembled">Assembled view</button><button class="btn primary" id="sensorExploded">Exploded view</button></div></div>
+    <div class="viewGrid">
+     <section class="labPanel"><div class="labHead"><div><b>INTERACTIVE COMPONENT MODEL</b><small>Rotate · zoom · select a component from the parts list</small></div><span class="tag">ONE SENSOR MODULE</span></div><div class="labCanvas" id="sensorViewport"><canvas id="sensorCanvas"></canvas><div class="sceneHud"><b>HC-SR04 / FRONT-OBLIQUE COMPONENT VIEW</b><small>Two metal cans = transmitter + receiver within one module</small></div></div><div class="partList" id="partList">
+      <button class="partBtn active" data-part="board"><b>01 · PCB BOARD</b><span>Blue printed circuit board substrate</span></button>
+      <button class="partBtn" data-part="tx"><b>02 · TRANSMITTER (T)</b><span>Emits the ultrasonic burst</span></button>
+      <button class="partBtn" data-part="rx"><b>03 · RECEIVER (R)</b><span>Receives the reflected echo</span></button>
+      <button class="partBtn" data-part="control"><b>04 · CONTROL CIRCUIT</b><span>Timing and signal conditioning</span></button>
+      <button class="partBtn" data-part="pins"><b>05 · 4-PIN HEADER</b><span>VCC · TRIG · ECHO · GND</span></button>
+      <button class="partBtn" data-part="wave"><b>06 · ULTRASONIC WAVE</b><span>40 kHz burst and echo return</span></button>
+     </div><div class="detailBox"><h3 id="partHeading">PCB board</h3><p id="partDescription">The blue PCB carries the transmitter, receiver, control electronics and four-pin interface. It is one complete HC-SR04 sensor module.</p></div></section>
+     <section class="labPanel"><div class="labHead"><div><b>TECHNICAL SPECIFICATION</b><small>Typical HC-SR04 module reference values</small></div><span class="tag">5 V MODULE</span></div><div class="specGrid"><div class="specCell"><small>Supply voltage</small><b>5 V DC</b></div><div class="specCell"><small>Operating current</small><b>~15 mA</b></div><div class="specCell"><small>Ultrasonic frequency</small><b>40 kHz</b></div><div class="specCell"><small>Typical range</small><b>2–400 cm</b></div><div class="specCell"><small>Trigger pulse</small><b>≥10 µs</b></div><div class="specCell"><small>Measuring angle</small><b>~15°</b></div></div>
+      <div class="sourceLinks"><a href="https://content.arduino.cc/assets/HCSR04.pdf" target="_blank" rel="noopener">Arduino-hosted HC-SR04 reference ↗</a><a href="https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf?file=HCSR04.pdf" target="_blank" rel="noopener">SparkFun HC-SR04 PDF ↗</a></div><div class="sectionTitle" style="padding:0 13px">FOUR-PIN INTERFACE / FRONT VIEW</div><table class="pinTable"><thead><tr><th>PIN</th><th>NAME</th><th>DIRECTION</th><th>FUNCTION</th></tr></thead><tbody><tr><td>01</td><td>VCC</td><td>Power in</td><td>+5 V supply</td></tr><tr><td>02</td><td>TRIG</td><td>Input</td><td>10 µs trigger pulse starts measurement</td></tr><tr><td>03</td><td>ECHO</td><td>Output</td><td>Pulse width represents round-trip time</td></tr><tr><td>04</td><td>GND</td><td>Power return</td><td>Common ground reference</td></tr></tbody></table>
+      <div class="sectionTitle" style="padding:0 13px">RANGING PRINCIPLE</div><div class="architecture" style="padding-top:0"><div class="archNode"><b>1 · TRIGGER</b><small>Controller applies a minimum 10 µs HIGH pulse to TRIG</small></div><div class="archArrow">↓</div><div class="archNode"><b>2 · TRANSMIT</b><small>Module emits an 8-cycle ultrasonic burst at approximately 40 kHz</small></div><div class="archArrow">↓</div><div class="archNode"><b>3 · ECHO RETURN</b><small>Receiver detects reflected sound; ECHO pulse width is measured</small></div><div class="archArrow">↓</div><div class="archNode"><b>4 · DISTANCE CALCULATION</b><small>Distance (cm) = echo time (µs) × 0.0343 / 2</small></div></div>
+      <div class="archNote">Specifications are typical reference values for HC-SR04 modules. Real range varies with target size, angle, surface and environment. Use your exact module datasheet for final hardware limits. HC-SR04 is an educational proximity module, not a certified automotive safety sensor.</div>
+     </section>
+    </div>
+   </section>
+   <!-- PROTOTYPE BENCH -->
+   <section class="view" id="page-prototype">
+    <div class="viewIntro"><div><h1>Prototype integration bench</h1><p>Digital reconstruction of the components; the reference photograph below is cropped directly from the Project Prototype panel in your original poster.</p></div><div class="introActions"><span class="tag">POSTER-ALIGNED HARDWARE</span></div></div>
+    <div class="benchGrid">
+     <section class="labPanel"><div class="labHead"><div><b>3D PROTOTYPE CIRCUIT LAYOUT</b><small>Arduino Uno · breadboard · HC-SR04 modules · 16×2 LCD · outputs</small></div><span class="tag">REFERENCE MODEL</span></div><div class="labCanvas" id="benchViewport"><canvas id="benchCanvas"></canvas><div class="sceneHud"><b>PROTOTYPE BENCH / COMPONENT ARRANGEMENT</b><small>Drag to orbit and inspect the reconstructed bench</small></div></div><div class="archNote">The poster photograph shows an Arduino Uno, one HC-SR04 module, jumper wiring and a character LCD. Your separate prototype photos show additional bench views, but they are not used in this poster-reference panel. The poster's conceptual block diagram also includes an LED and buzzer output. This reconstruction is explanatory; it is not a measured wiring diagram.</div></section>
+     <section class="labPanel"><div class="labHead"><div><b>YOUR PROTOTYPE · PHOTO FROM POSTER</b><small>Original project photograph shown in the poster prototype panel</small></div><span class="tag">POSTER SOURCE</span></div><div class="photoGrid posterPhotoGrid"><div class="photoCard posterPhotoCard"><img src="assets/prototype-from-poster.jpg" alt="Original Smart Window Protection System prototype photograph extracted from the Project Prototype section of the user's poster"/><div><b>PROJECT PROTOTYPE · ORIGINAL POSTER PHOTO</b><small>Photograph displayed in your Design Thinking poster: Arduino Uno, HC-SR04 ultrasonic module, jumper connections and LCD showing “Object Detected!!”. This is the poster image, not a separate uploaded prototype photo.</small></div></div></div></section>
+    </div>
+    <section class="infoCard"><h3>POSTER-ALIGNED SYSTEM ARCHITECTURE</h3><div class="architecture"><div class="archNode"><b>ULTRASONIC SENSOR · HC-SR04</b><small>Detects an object near the protected window</small></div><div class="archArrow">↓ distance / echo signal</div><div class="archNode"><b>ARDUINO UNO</b><small>Reads the sensor signal and evaluates the detection condition</small></div><div class="archArrow">↓ output control</div><div class="archOutputs"><div class="archNode"><b>LED</b><small>Visual indication</small></div><div class="archNode"><b>BUZZER</b><small>Audible warning</small></div><div class="archNode"><b>16×2 LCD</b><small>System / alert message</small></div></div><div class="archArrow">↓</div><div class="archNode"><b>ALERT TO USER / DRIVER</b><small>Warning corresponding to the detected condition</small></div></div></section>
+    <section class="infoCard"><h3>PROPOSED BUS-SCALE DEPLOYMENT VS PHYSICAL PROTOTYPE</h3><div class="lowerGrid" style="margin-top:0"><div><div class="dataRows"><div class="dataRow"><span>Physical prototype evidence</span><b>2 HC-SR04 modules visible</b></div><div class="dataRow"><span>Poster conceptual model</span><b>Sensor → Arduino → outputs</b></div><div class="dataRow"><span>Interactive bus scenario</span><b>6 windows / 6 modules</b></div><div class="dataRow"><span>Module definition</span><b>1 PCB + TX + RX = 1 sensor</b></div></div></div><div class="muted">The six-window bus is the expanded software demonstration requested for the review. It should not be presented as the exact physical build shown in the photographs. The photos show two complete ultrasonic boards; the 3D bus view scales the concept to one complete module for every monitored window.</div></div></section>
+   </section>
+   <!-- PROTOTYPE PHYSICALLY INSTALLED IN THE BUS -->
+   <section class="view" id="page-integration">
+    <div class="viewIntro"><div><h1>Prototype installation inside the bus</h1><p>Physical-placement view of the poster prototype: HC-SR04 sensors at passenger windows, Arduino Uno in the control bay, and LED, buzzer and LCD at the driver console. Click the highlighted parts in the bus.</p></div><div class="introActions"><button class="btn" id="installResetCamera">↺ Reset view</button><button class="btn primary" id="installRunDemo">▶ Demonstrate selected window</button></div></div>
+    <div class="kpis installKpis">
+     <div class="kpi"><div class="kpiHead">Passenger windows <span class="kpiIcon">▦</span></div><strong>06</strong><small>Software bus layout</small></div>
+     <div class="kpi"><div class="kpiHead">HC-SR04 modules <span class="kpiIcon">◎</span></div><strong>06</strong><small>One complete module per window</small></div>
+     <div class="kpi"><div class="kpiHead">Controller <span class="kpiIcon">▣</span></div><strong style="font-size:17px">UNO</strong><small>Mounted in driver control bay</small></div>
+     <div class="kpi"><div class="kpiHead">Driver outputs <span class="kpiIcon">◉</span></div><strong>03</strong><small>LED · buzzer · 16×2 LCD</small></div>
+     <div class="kpi"><div class="kpiHead">Selected window <span class="kpiIcon">⌖</span></div><strong id="installSelectedKpi">W1</strong><small id="installSelectedState">Normal condition</small></div>
+    </div>
+    <div class="workspace installWorkspace">
+     <section class="viewPanel">
+      <div class="viewHead"><div class="viewHeadLeft"><strong>3D BUS · PHYSICAL PROTOTYPE PLACEMENT</strong><small>Click a component on the bus or use the component locator. Drag to orbit · scroll to zoom.</small></div><div class="viewHeadRight"><button class="miniBtn active" id="installCutaway">CUTAWAY ON</button><button class="miniBtn active" id="installWiring">WIRING ON</button><button class="miniBtn active" id="installLabels">LABELS ON</button></div></div>
+      <div class="viewport installViewport" id="installViewport"><canvas id="installCanvas"></canvas><div class="sceneHud"><b>INSTALLATION VIEW / LEFT-SIDE CUTAWAY</b><small>Click a highlighted component to identify it · use the zoom controls for close inspection</small></div><div class="installCameraControls"><div class="zoomButtons"><button class="zoomBtn" id="installZoomOut" title="Zoom out">−</button><button class="zoomBtn" id="installZoomIn" title="Zoom in">+</button><button class="zoomBtn fit" id="installFitView" title="Fit complete bus">FIT BUS</button></div><label class="zoomSliderLabel" for="installZoomRange">MODEL ZOOM</label><input id="installZoomRange" type="range" min="8" max="26" step="0.5" value="15"/><div class="zoomHint">Mouse wheel also works</div></div><div class="installClickInfo" id="installClickInfo"><b id="installClickTitle">HC-SR04 · US-W1</b><span id="installClickText">One complete ultrasonic sensor module is mounted at the upper edge of Window W1.</span></div><div class="sceneLegend"><span><i class="legendDot" style="background:#47c8e8"></i>HC-SR04 window sensor</span><span><i class="legendDot" style="background:#ffc15a"></i>Arduino / driver unit</span><span><i class="legendDot" style="background:#83d65a"></i>Normal output</span><span><i class="legendDot" style="background:#ff6670"></i>Alert output</span></div><div class="sceneTip">6 windows · 6 modules · controller · LCD · LED · buzzer</div></div>
+      <div class="installCalloutStrip"><span><b>01</b> Sensor mounted at each protected window</span><span><b>02</b> Signal / power harness routed to controller</span><span><b>03</b> Driver console displays the alert</span></div>
+     </section>
+     <aside class="inspector installInspector">
+      <div class="inspectorHead"><div><div class="eyebrow">BUS INSTALLATION INSPECTOR</div><h2 id="installPartTitle">HC-SR04 · US-W1</h2><div class="muted" id="installPartSubtitle">Passenger window sensor</div></div><span class="stateBadge" id="installPartState">INSTALLED</span></div>
+      <div class="sep"></div>
+      <div><div class="sectionTitle">Window sensor locator</div><div class="windowGrid" id="installWindowGrid"></div><div class="muted" style="margin-top:7px">Each selectable window represents one complete HC-SR04 board (one transmitter + one receiver on the same PCB).</div></div>
+      <div class="sep"></div>
+      <div><div class="sectionTitle">Other installed prototype parts</div><div class="installPartGrid">
+       <button class="installPartBtn" data-install-part="controller"><b>▣ Arduino Uno</b><small>Driver/control bay</small></button>
+       <button class="installPartBtn" data-install-part="lcd"><b>▤ 16×2 LCD</b><small>Driver console</small></button>
+       <button class="installPartBtn" data-install-part="led"><b>● Alert LED</b><small>Driver console</small></button>
+       <button class="installPartBtn" data-install-part="buzzer"><b>◖ Buzzer</b><small>Driver console</small></button>
+       <button class="installPartBtn wide" data-install-part="harness"><b>⌁ Wiring harness</b><small>Window sensor branches to the controller and driver outputs</small></button>
+      </div></div>
+      <div class="sep"></div>
+      <div><div class="sectionTitle">Installation details</div><div class="installDetail"><div class="installDetailRow"><span>Physical location</span><b id="installLocation">Upper edge of Window W1</b></div><div class="installDetailRow"><span>Purpose</span><b id="installPurpose">Measure distance near the window</b></div><div class="installDetailRow"><span>Connection</span><b id="installConnection">TRIG / ECHO + 5V / GND harness</b></div><div class="installDetailRow"><span>Live state</span><b id="installLiveState">Normal / no simulated alert</b></div></div></div>
+      <div class="sep"></div>
+      <div class="installActions"><button class="btn primary" id="installInspectSensor">Open sensor detail lab</button><button class="btn" id="installTestPart">Test selected window</button></div>
+      <div class="muted">This is a proposed bus-scale installation view. The uploaded poster confirms the sensor → Arduino Uno → LED / buzzer / LCD arrangement. The six-window layout is the software expansion; it is not a claim that six sensors are already installed in a physical bus.</div>
+     </aside>
+    </div>
+    <div class="lowerGrid"><section class="lowerPanel"><div class="lowerHead"><b>HOW THE PROTOTYPE IS PHYSICALLY INTEGRATED</b><span>Click any part above for its location</span></div><div class="installFlow"><div class="installFlowNode"><b>WINDOW EDGE</b><small>HC-SR04 module</small></div><i>→</i><div class="installFlowNode"><b>INTERNAL HARNESS</b><small>Signal and power wiring</small></div><i>→</i><div class="installFlowNode"><b>DRIVER CONTROL BAY</b><small>Arduino Uno</small></div><i>→</i><div class="installFlowNode"><b>DRIVER CONSOLE</b><small>LED · buzzer · LCD</small></div></div></section><section class="lowerPanel"><div class="lowerHead"><b>LIVE INSTALLATION STATUS</b><span id="installOutputSummary">SYSTEM NORMAL</span></div><div class="installOutputMini"><div class="outputState" id="installLedState"><small>DRIVER LED</small><b>● OFF · NORMAL</b></div><div class="outputState" id="installBuzzerState"><small>BUZZER</small><b>◌ OFF</b></div><div class="outputState" id="installLcdState"><small>LCD</small><b>SYSTEM NORMAL</b></div></div></section></div>
+   </section>
+   <!-- VALIDATION LAB -->
+   <section class="view" id="page-test">
+    <div class="viewIntro"><div><h1>Validation & scenario lab</h1><p>Run repeatable tests and inspect the decision rule, sensor response, LCD text and output indicators.</p></div><div class="introActions"><button class="btn" id="testReset">Reset all conditions</button></div></div>
+    <div class="testLayout">
+     <section class="testPanel"><h3>TEST CONFIGURATION</h3><div class="control"><div class="controlHead"><span>Selected window</span><b id="testWindowText">W1 / US-W1</b></div><select id="testWindow" style="width:100%;margin-top:8px;background:#14263a;border:1px solid #34506a;color:#e5eff7;border-radius:6px;padding:9px"><option value="0">W1 / US-W1</option><option value="1">W2 / US-W2</option><option value="2">W3 / US-W3</option><option value="3">W4 / US-W4</option><option value="4">W5 / US-W5</option><option value="5">W6 / US-W6</option></select></div>
+      <div class="control"><div class="controlHead"><span>Simulated object distance</span><b id="distanceVal">45 cm</b></div><input id="distanceRange" type="range" min="2" max="150" value="45"/></div>
+      <div class="distanceMeterCard" aria-live="polite">
+       <div class="distanceMeterHead"><span>LIVE SENSOR DISTANCE</span><b id="sensorTriggerBadge" class="triggerBadge safe">NOT TRIGGERED</b></div>
+       <div class="distanceTrack" id="distanceTrack" style="--threshold-pct:20%">
+        <div class="distanceCurrentMarker" id="distanceCurrentMarker" style="left:30%"></div>
+        <div class="distanceThresholdMark" id="distanceThresholdMark" style="left:20%"></div>
+       </div>
+       <div class="distanceMeterScale"><span>0 cm</span><span>Threshold <b id="distanceThresholdLabel">30 cm</b></span><span>150 cm</span></div>
+       <div class="distanceMeterFoot"><strong id="distanceMeterValue">45 cm</strong><span id="distanceMeterExplanation">Above threshold · sensor not triggered</span></div>
+      </div>
+      <div class="control"><div class="controlHead"><span>Unsafe-zone threshold</span><b id="thresholdVal">30 cm</b></div><input id="thresholdRange" type="range" min="10" max="80" value="30"/></div>
+      <div class="control"><div class="controlHead"><span>Object persistence duration</span><b id="durationVal">450 ms</b></div><input id="durationRange" type="range" min="50" max="1500" step="50" value="450"/></div>
+      <div class="sectionTitle">PRESET SCENARIOS</div><div class="presetGrid"><button class="preset" data-preset="safe"><b>01 · SAFE RANGE</b><span>Object outside threshold; no warning expected.</span></button><button class="preset" data-preset="transient"><b>02 · BRIEF EVENT</b><span>Unsafe distance for 120 ms; filtered by persistence rule.</span></button><button class="preset" data-preset="sustained"><b>03 · SUSTAINED OBJECT</b><span>Unsafe distance for 650 ms; alert expected after 200 ms.</span></button><button class="preset" data-preset="edge"><b>04 · THRESHOLD EDGE</b><span>Object at the selected threshold; inspect boundary behaviour.</span></button></div>
+      <div style="display:flex;gap:7px;margin-top:15px"><button class="btn primary" id="runValidation" style="flex:1">▶ RUN VALIDATION</button><button class="btn" id="stopValidation">STOP</button></div>
+     </section>
+     <section class="testPanel"><h3>TEST RESULT / LIVE FEEDBACK</h3><div class="resultBox"><b id="resultTitle">READY FOR TEST</b><p id="resultDescription">Select a preset or configure distance and persistence. The simulator will animate the object and report the expected system response.</p><div class="progress"><span id="testProgress"></span></div><div class="dataRows" style="margin-top:12px"><div class="dataRow"><span>Measurement state</span><b id="measureState">IDLE</b></div><div class="dataRow"><span>Decision point</span><b id="decisionState">200 ms filter</b></div><div class="dataRow"><span>Alert output</span><b id="outputResult">OFF</b></div><div class="dataRow"><span>LCD output</span><b id="lcdResult">SYSTEM NORMAL</b></div></div></div><div class="sectionTitle" style="margin-top:16px">OUTPUT MONITOR</div><div class="outputRow"><div class="outputState" id="testLed"><small>LED OUTPUT</small><b>● OFF</b></div><div class="outputState" id="testBuzzer"><small>BUZZER OUTPUT</small><b>◌ OFF</b></div></div><div class="muted" style="margin-top:12px">Simulation uses an adjustable distance threshold and a 200 ms persistence filter as an educational decision rule. Confirm the actual threshold and firmware behaviour against your Arduino sketch before claiming measured performance.</div></section>
+    </div>
+    <section class="infoCard"><h3>DECISION PIPELINE / SOFTWARE LOGIC</h3><div class="algorithm"><div class="algoStep"><small>STEP 01</small><b>Acquire echo</b><span>Trigger the HC-SR04 and measure ECHO pulse duration.</span></div><div class="algoStep"><small>STEP 02</small><b>Calculate distance</b><span>Convert round-trip echo time into distance in centimetres.</span></div><div class="algoStep"><small>STEP 03</small><b>Compare threshold</b><span>Check whether the measured distance is inside the configured unsafe zone.</span></div><div class="algoStep"><small>STEP 04</small><b>Apply persistence</b><span>Ignore an unsafe condition that does not persist beyond the 200 ms demo filter.</span></div><div class="algoStep"><small>STEP 05</small><b>Activate outputs</b><span>Update LED, buzzer and LCD status for the selected window.</span></div></div></section>
+   </section>
+   <!-- EVENT ARCHIVE -->
+   <section class="view" id="page-archive">
+    <div class="viewIntro"><div><h1>Event archive</h1><p>Local session log of simulator tests. Export records for your review documentation.</p></div><div class="introActions"><button class="btn" id="exportCsv">↓ Export CSV</button><button class="btn alert" id="clearArchive">Clear archive</button></div></div>
+    <section class="infoCard"><div class="archiveToolbar"><span class="tag" id="archiveSummary">0 events recorded</span><span class="tag">SESSION DATA · SIMULATED</span></div><div style="overflow:auto"><table class="archiveTable"><thead><tr><th>TIME</th><th>WINDOW</th><th>SENSOR</th><th>DISTANCE</th><th>DURATION</th><th>RESULT</th><th>OUTPUT</th></tr></thead><tbody id="archiveBody"><tr><td colspan="7" class="empty">No events recorded yet. Run a validation test first.</td></tr></tbody></table></div></section>
+    <section class="infoCard"><h3>DATA INTEGRITY NOTE</h3><div class="muted">These records are generated by the browser simulation. They are not readings captured from a physical Arduino or live HC-SR04 hardware. The event archive can be exported as CSV for analysis and presentation.</div></section>
+   </section>
+   <div class="footerNote">ACADEMIC PROTOTYPE SIMULATOR · HC-SR04 specifications shown as typical module references · Bus-scale deployment is a software expansion of the submitted prototype concept, not a claim of a tested six-window hardware installation.</div>
+  </div>
+ </main>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ------------------------------------------------------------
+// SMART WINDOW PROTECTION - PROFESSIONAL INTERACTIVE SIMULATOR
+// Front-end digital twin only. Physical I/O is not connected.
+// ------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const ui = {
+  activePage:'overview', selected:0, threshold:30, distance:45, duration:450,
+  alerts:Array(6).fill(false), distances:Array(6).fill(null),
+  events:[], runToken:0, running:false, showZones:true, exploded:true, selectedPart:'board'
+};
+const windowXs=[-4.65,-3.05,-1.45,0.15,1.75,3.35];
+const windowMeshes=[], busSensors=[], waveMeshes=[];
+let busGroup, sensorLabGroup, benchGroup, objectGroup;
+let installationGroup, installationBus, installationIntrusionGroup, installationWiringGroup, installationLabelsGroup;
+let installationLCD, installationLedLens, installationBuzzerMaterial, installationCutaway=true, installationWires=true, installationLabelsOn=true;
+const installationHotspots=[], installationSensorRings=[], installationWindowPanes=[], installationWindowFrames=[];
+const installationPartHalos={};
+let mainRenderer, sensorRenderer, benchRenderer, installationRenderer;
+let mainCamera,sensorCamera,benchCamera,installationCamera,mainControls,sensorControls,benchControls,installationControls;
+let installSelection={kind:'sensor',windowIndex:0};
+let sensorModel, sensorPulseRings=[], lcdTexture, lcdCtx, lcdCanvas;
+let currentLCD=['SYSTEM NORMAL','NO DETECTION'];
+let telemetry=Array(42).fill(45);
+let testTimer=null, animationTimer=null, toastTimer=null;
+const clock = new THREE.Clock();
+
+const mat=(color,roughness=.48,metalness=.08,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
+function addBox(parent,w,h,d,x,y,z,material,options={}){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+  m.position.set(x,y,z);m.castShadow=options.cast!==false;m.receiveShadow=true;parent.add(m);return m;
+}
+function addCylinder(parent,rTop,rBottom,height,segments,x,y,z,material,rotationX=Math.PI/2){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,height,segments),material);
+  m.position.set(x,y,z);m.rotation.x=rotationX;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+function addTextSprite(text,scale=1,color='#dff7ff'){
+  const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,512,128);ctx.fillStyle='#081521dd';ctx.strokeStyle='#4d718a';ctx.lineWidth=3;roundRect(ctx,8,8,496,112,15);ctx.fill();ctx.stroke();
+  ctx.fillStyle=color;ctx.font='bold 34px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,65);
+  const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(2.6*scale,.65*scale,1);return sp;
+}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function addTube(parent,points,color,r=.018){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,32,r,8,false),new THREE.MeshStandardMaterial({color,roughness:.45}));parent.add(tube);return tube;}
+
+// ----------------------------- HC-SR04 MODEL -----------------------------
+function createHCSR04(parent,scale=1,options={}){
+ const root=new THREE.Group();parent.add(root);root.scale.setScalar(scale);
+ const blue=mat(0x1269b5,.42,.18), blueEdge=mat(0x073d76,.5,.2), silver=mat(0xb8c6d0,.28,.72), black=mat(0x0c1118,.35,.25), dark=mat(0x202a34,.38,.2), gold=mat(0xc99a47,.28,.7);
+ const board=new THREE.Group();root.add(board);
+ const pcb=addBox(board,1.18,.62,.075,0,0,0,blue);
+ // board edge and mounting holes
+ for(const [x,y] of [[-.51,.245],[.51,.245],[-.51,-.245],[.51,-.245]]){
+   const h=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,.012,20),gold);h.rotation.x=Math.PI/2;h.position.set(x,y,.043);board.add(h);
+   const hole=new THREE.Mesh(new THREE.CircleGeometry(.022,16),black);hole.position.set(x,y,.051);board.add(hole);
+ }
+ const tx=new THREE.Group(),rx=new THREE.Group();root.add(tx,rx);
+ for(const [g,x] of [[tx,-.29],[rx,.29]]){
+   // one complete metal can in the pair
+   const can=addCylinder(g,.225,.225,.27,36,x,.11,.18,silver);
+   const rim=addCylinder(g,.192,.192,.018,36,x,.11,.325,dark);
+   const face=addCylinder(g,.158,.158,.012,36,x,.11,.339,black);
+   const inner=addCylinder(g,.105,.105,.008,32,x,.11,.348,mat(0x25313b,.45,.1));
+   for(let k=0;k<8;k++){
+     const dot=new THREE.Mesh(new THREE.CircleGeometry(.008,8),mat(0x667784,.4,.2));
+     const a=k*Math.PI/4;dot.position.set(x+Math.cos(a)*.13,.11+Math.sin(a)*.13,.354);g.add(dot);
+   }
+   // thin mount flange around sensor barrel
+   const flange=new THREE.Mesh(new THREE.TorusGeometry(.222,.015,8,36),silver);flange.position.set(x,.11,.31);g.add(flange);
+  const tag=addTextSprite(x<0?'T / TX':'R / RX',.12,x<0?'#ffd88b':'#9cecff');tag.position.set(0,.40,.38);g.add(tag);
+ }
+ const logic=new THREE.Group();root.add(logic);
+ // controller IC / oscillator / resistors / discrete parts
+ addBox(logic,.24,.18,.055,0,-.18,-.052,dark);
+ for(const x of [-.22,.22]) addBox(logic,.11,.065,.035,x,-.22,-.055,mat(0xd6c9a6,.65,.04));
+ const crystal=addBox(logic,.16,.065,.055,.02,.255,-.05,silver);
+ addBox(logic,.1,.06,.035,-.38,-.2,-.055,mat(0x1d2630));
+ const pins=new THREE.Group();root.add(pins);
+ const pinColors=[0xc8a55d,0x5ab0de,0xe6a4ae,0xd4d9de];
+ const pinNames=['VCC','TRIG','ECHO','GND'];
+ const pinX=[-.36,-.12,.12,.36];
+ pinX.forEach((x,i)=>{
+   addBox(pins,.115,.075,.12,x,-.37,-.005,black);
+   const pin=addBox(pins,.052,.31,.052,x,-.54,.015,mat(0xbfcbd5,.28,.78));
+   pin.userData.pin=pinNames[i];
+   const cap=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),mat(pinColors[i],.3,.3));cap.position.set(pinX[i],-.385,.02);pins.add(cap);
+   const pinLabel=addTextSprite(pinNames[i],.075,'#e7f3fb');pinLabel.position.set(pinX[i],-.88,.08);pins.add(pinLabel);
+ });
+ const label=addTextSprite('HC-SR04',.25,'#e7f5ff');label.position.set(0,-.03,.17);root.add(label);
+ const parts={board,tx,rx,logic,pins,label,canObjects:[]};
+ // selectable part metadata
+ board.userData.part='board';tx.userData.part='tx';rx.userData.part='rx';logic.userData.part='control';pins.userData.part='pins';
+ // Keep userData JSON-serializable: Three.js clone(true) deep-copies userData via JSON.
+ // A parent Object3D reference here creates a circular graph and prevents the bus from cloning.
+ // Click inspection resolves the part from o.parent.userData.part at raycast time instead.
+ root.traverse(o=>{if(o.isMesh){o.userData.componentGroupName=o.parent?.name||'sensor-component';}});
+ return {root,parts,scale,assembled:{tx:tx.position.clone(),rx:rx.position.clone(),logic:logic.position.clone(),pins:pins.position.clone(),board:board.position.clone()},exploded:false};
+}
+function setSensorExploded(model,on){
+ model.exploded=on;const p=model.parts;
+ if(on){p.tx.position.set(-.72,.48,.5);p.rx.position.set(.72,.48,.5);p.logic.position.set(0,-.5,-.38);p.pins.position.set(0,-1.0,.02);p.label.position.set(0,.05,.22);}
+ else{p.tx.position.copy(model.assembled.tx);p.rx.position.copy(model.assembled.rx);p.logic.position.copy(model.assembled.logic);p.pins.position.copy(model.assembled.pins);p.label.position.set(0,-.03,.17);}
+}
+
+// ----------------------------- BUS MODEL -----------------------------
+function buildBus(){
+ busGroup=new THREE.Group();
+ const shell=mat(0xdfe7e8,.37,.12),accent=mat(0x1b6f85,.4,.24),lower=mat(0x233340,.6,.1),rubber=mat(0x111820,.88,.02),glass=new THREE.MeshPhysicalMaterial({color:0x1c526a,roughness:.18,metalness:.18,transparent:true,opacity:.86}),chrome=mat(0xb6c4cd,.25,.76),lamp=mat(0xffdf98,.2,.25,{emissive:0x765022,emissiveIntensity:.28});
+ // main body / chassis / roof
+ addBox(busGroup,12.1,2.4,2.55,0,1.85,0,shell);
+ addBox(busGroup,12.18,.55,2.6,0,.62,0,lower);
+ addBox(busGroup,12.0,.13,2.59,0,3.08,0,accent);
+ addBox(busGroup,11.7,.09,2.5,0,3.18,0,mat(0xbcc8cf,.45,.15));
+ // front at +X; windscreen and front fascia
+ addBox(busGroup,.06,1.15,2.23,6.07,2.13,0,glass);
+ addBox(busGroup,.14,.45,2.63,6.12,.65,0,lower);
+ addBox(busGroup,.08,.25,.45,6.13,1.0,.86,lamp);addBox(busGroup,.08,.25,.45,6.13,1.0,-.86,lamp);
+ addBox(busGroup,.08,.12,.9,6.14,1.4,0,mat(0x101a22));
+ // rear panel
+ addBox(busGroup,.06,1.55,2.4,-6.07,1.85,0,accent);
+ // side belt and lower stripe
+ addBox(busGroup,11.9,.10,.03,0,1.1,1.286,accent);
+ // side windows with frames and one sensor model each
+ const winXs=windowXs;
+ winXs.forEach((x,i)=>{
+  const frame=addBox(busGroup,1.39,1.0,.08,x,2.25,1.29,lower.clone());frame.userData.windowIndex=i;frame.userData.installationRole='window-frame';
+  const pane=addBox(busGroup,1.27,.88,.045,x,2.25,1.345,glass.clone());pane.userData.windowIndex=i;pane.userData.installationRole='window-pane';
+  // window divider
+  addBox(busGroup,.045,.89,.055,x,2.25,1.38,chrome);
+  // window lower rubber edge
+  addBox(busGroup,1.34,.06,.07,x,1.76,1.36,accent);
+  const sensorWrap=new THREE.Group();sensorWrap.name='BUS_WINDOW_SENSOR_'+(i+1);sensorWrap.userData.isWindowSensorAssembly=true;sensorWrap.position.set(x,2.88,1.39);busGroup.add(sensorWrap);
+  const model=createHCSR04(sensorWrap,.43);model.root.rotation.y=0;
+  // cone points +Z from board/transducers
+  const beam=new THREE.Mesh(new THREE.ConeGeometry(.38,1.9,28,1,true),new THREE.MeshBasicMaterial({color:0x47c8e8,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false,wireframe:false}));
+  beam.rotation.x=Math.PI/2;beam.position.set(0,-.38,1.05);sensorWrap.add(beam);
+  const wave=new THREE.Mesh(new THREE.TorusGeometry(.23,.012,8,48),new THREE.MeshBasicMaterial({color:0x47c8e8,transparent:true,opacity:.55}));wave.position.set(0,-.18,1.88);sensorWrap.add(wave);
+  windowMeshes.push({frame,pane,sensorWrap,model,beam,wave,x,alarm:false,distance:null});
+ });
+ // passenger entrance door toward front side
+ const doorX=5.0;addBox(busGroup,1.1,1.92,.07,doorX,1.9,1.3,lower);addBox(busGroup,.92,1.72,.045,doorX,1.92,1.35,glass);addBox(busGroup,.045,1.73,.05,doorX,1.92,1.39,chrome);
+ addBox(busGroup,.12,.22,.09,doorX-.42,1.55,1.43,chrome);
+ // side mirrors
+ for(const x of [5.55,-5.55]){addBox(busGroup,.08,.48,.09,x,2.55,1.39,lower);addBox(busGroup,.32,.18,.12,x,2.82,1.53,chrome);addBox(busGroup,.28,.14,.03,x,2.82,1.61,glass);}
+ // destination board and side typography plaque
+ addBox(busGroup,1.5,.28,.05,4.65,2.92,1.31,mat(0x132331));
+ const route=addTextSprite('SMART TRANSIT',.30,'#b6edff');route.position.set(4.65,2.93,1.4);busGroup.add(route);
+ // wheel sets - cylinders axis along z
+ for(const x of [-4.35,4.1])for(const z of [-1.27,1.27]){
+  const tire=addCylinder(busGroup,.66,.66,.28,40,x,.67,z,rubber);
+  const hub=addCylinder(busGroup,.36,.36,.30,32,x,.67,z*1.02,chrome);
+  const hub2=addCylinder(busGroup,.19,.19,.31,24,x,.67,z*1.025,mat(0x526879,.3,.55));
+ }
+ // wheel arches / side service hatches / bumpers
+ for(const x of [-4.35,4.1]){const arch=new THREE.Mesh(new THREE.TorusGeometry(.72,.055,10,48,Math.PI),mat(0x52606a));arch.position.set(x,.67,1.31);busGroup.add(arch);}
+ for(const x of [-1.1,1.2])addBox(busGroup,.85,.38,.028,x,.78,1.30,mat(0xc2ccd1,.55,.16));
+ // front mirror and roof ventilation details
+ addBox(busGroup,.7,.15,.7,-1.8,3.24,0,mat(0x9aaab3,.45,.25));
+ // object used for intrusion scenario: stylized arm/hand reaching through selected window
+ objectGroup=new THREE.Group();
+ const skin=mat(0xe2a878,.52,.02);const arm=addCylinder(objectGroup,.105,.13,.67,18,0,0,0,skin,Math.PI/2);arm.position.set(0,0,.35);
+ const palm=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),skin);palm.scale.set(1,.55,1.15);palm.position.set(0,0,.78);objectGroup.add(palm);
+ for(let j=0;j<4;j++){const finger=addCylinder(objectGroup,.035,.045,.24,10,-.12+j*.08,.05,0,skin,Math.PI/2);finger.position.set(-.12+j*.08,.08,.95);}
+ objectGroup.visible=false;busGroup.add(objectGroup);
+ return busGroup;
+}
+
+// ----------------------------- SENSOR LAB SCENE -----------------------------
+function buildSensorLab(){
+ sensorLabGroup=new THREE.Group();
+ const pad=addBox(sensorLabGroup,4.8,.12,3.4,0,-1.15,0,mat(0x172b3e,.65,.05));
+ sensorModel=createHCSR04(sensorLabGroup,2.5);
+ sensorModel.root.position.set(0,.1,0);
+ setSensorExploded(sensorModel,true);
+ // waveform rings out in +Z direction
+ for(let i=0;i<5;i++){
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.018,8,48),new THREE.MeshBasicMaterial({color:0x47c8e8,transparent:true,opacity:.3}));
+  ring.position.set(0,.0,1.25+i*.55);sensorLabGroup.add(ring);sensorPulseRings.push(ring);
+ }
+ const label=addTextSprite('HC-SR04 / SINGLE SENSOR MODULE',.46,'#c8f4ff');label.position.set(0,1.65,-.15);sensorLabGroup.add(label);
+ return sensorLabGroup;
+}
+
+// ----------------------------- PROTOTYPE BENCH SCENE -----------------------------
+function createLCDTexture(){
+ lcdCanvas=document.createElement('canvas');lcdCanvas.width=640;lcdCanvas.height=210;lcdCtx=lcdCanvas.getContext('2d');
+ lcdTexture=new THREE.CanvasTexture(lcdCanvas);lcdTexture.colorSpace=THREE.SRGBColorSpace;drawLCD(currentLCD[0],currentLCD[1]);return lcdTexture;
+}
+function drawLCD(line1,line2){
+ currentLCD=[line1,line2];if(!lcdCtx)return;
+ lcdCtx.fillStyle='#063545';lcdCtx.fillRect(0,0,640,210);lcdCtx.fillStyle='#07131c';lcdCtx.fillRect(12,12,616,186);
+ lcdCtx.strokeStyle='#1d687e';lcdCtx.lineWidth=3;lcdCtx.strokeRect(12,12,616,186);
+ lcdCtx.fillStyle='#82edff';lcdCtx.shadowColor='#2bc8ea';lcdCtx.shadowBlur=14;lcdCtx.font='bold 48px monospace';lcdCtx.textBaseline='middle';lcdCtx.fillText(line1.slice(0,16).padEnd(16,' '),32,69);lcdCtx.fillText(line2.slice(0,16).padEnd(16,' '),32,145);lcdCtx.shadowBlur=0;
+ if(lcdTexture)lcdTexture.needsUpdate=true;
+ const html=$('lcdScreen');if(html)html.innerHTML=escapeHTML(line1)+'<br>'+escapeHTML(line2);
+ const lres=$('lcdResult');if(lres)lres.textContent=line1;
+ const installLcd=$('installLcdState');if(installLcd)installLcd.innerHTML='<small>LCD</small><b>'+escapeHTML(line1)+'</b>';
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function buildBreadboard(parent,x,z){
+ const g=new THREE.Group();g.position.set(x,.22,z);parent.add(g);
+ addBox(g,3.4,.18,1.75,0,0,0,mat(0xe4e8e5,.8,.01));
+ addBox(g,3.3,.015,.025,0,.1,.62,mat(0xd83e45));addBox(g,3.3,.015,.025,0,.1,-.62,mat(0x2f78c5));
+ // hole grid using small dark cylinders
+ const holeMat=mat(0x7f8b8b,.8,.01);for(let row=0;row<9;row++)for(let col=0;col<23;col++){
+  const xx=-1.48+col*.135,zz=-.48+row*.12;
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.008,8),holeMat);h.position.set(xx,.103,zz);g.add(h);
+ }
+ return g;
+}
+function buildUno(parent,x,z){
+ const g=new THREE.Group();g.position.set(x,.28,z);parent.add(g);const pcb=mat(0x12669f,.5,.22),black=mat(0x171d25,.4,.2),silver=mat(0xb9c4ca,.25,.7);
+ addBox(g,2.55,.13,1.68,0,0,0,pcb);
+ // USB-B port and barrel jack
+ addBox(g,.47,.28,.46,-1.22,.12,-.45,silver);addBox(g,.34,.26,.35,-1.32,.12,.55,black);
+ // microcontroller + secondary IC
+ addBox(g,.62,.09,.62,.22,.12,.05,black);addBox(g,.43,.07,.35,-.45,.12,.47,black);
+ // headers along edges
+ for(let row of [-.72,.72])for(let i=0;i<14;i++)addBox(g,.075,.12,.09,-.83+i*.128,.13,row,black);
+ // reset switch and power LED
+ addBox(g,.18,.09,.18,-.78,.14,-.18,mat(0xd4d8d5));
+ const led=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),mat(0x59ed85,.2,.2,{emissive:0x167c38,emissiveIntensity:.7}));led.position.set(.93,.16,.55);g.add(led);
+ // logo block
+ addBox(g,.6,.018,.18,.35,.19,-.56,mat(0x0b426b));
+ return g;
+}
+function buildBench(){
+ benchGroup=new THREE.Group();
+ addBox(benchGroup,8.8,.20,5.5,0,-.03,0,mat(0x4e3829,.84,.02));
+ const bread=buildBreadboard(benchGroup,-.05,.05);
+ const uno=buildUno(benchGroup,-2.65,-.05);
+ // two modules are shown in user's current prototype photo; separate from bus deployment scaling
+ const s1=createHCSR04(benchGroup,.9);s1.root.position.set(-1.55,.58,1.85);s1.root.rotation.y=0;
+ const s2=createHCSR04(benchGroup,.9);s2.root.position.set(1.2,.58,1.85);s2.root.rotation.y=0;
+ // LCD module
+ const lcdGroup=new THREE.Group();lcdGroup.position.set(2.65,.58,-.5);benchGroup.add(lcdGroup);
+ addBox(lcdGroup,2.0,.10,1.0,0,0,0,mat(0x13926e,.55,.1));
+ addBox(lcdGroup,1.78,.025,.66,0,.075,.02,mat(0x091820));
+ const tex=createLCDTexture();const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.72,.56),new THREE.MeshBasicMaterial({map:tex}));screen.position.set(0,.095,.025);lcdGroup.add(screen);
+ for(const x of [-.9,.9])for(const z of [-.42,.42]){const screw=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.03,16),mat(0xb6c3c8,.25,.6));screw.position.set(x,.075,z);lcdGroup.add(screw);}
+ // output LED group and buzzer, poster components
+ const ledGroup=new THREE.Group();ledGroup.position.set(2.2,.4,1.65);benchGroup.add(ledGroup);
+ const ledBody=addCylinder(ledGroup,.095,.095,.18,16,0,.12,0,mat(0x222c35),0);
+ const ledLens=new THREE.Mesh(new THREE.SphereGeometry(.095,16,12),mat(0x83d65a,.2,.1,{emissive:0x174e14,emissiveIntensity:.55}));ledLens.position.set(0,.26,0);ledGroup.add(ledLens);
+ const buzzerGroup=new THREE.Group();buzzerGroup.position.set(2.85,.4,1.65);benchGroup.add(buzzerGroup);
+ addCylinder(buzzerGroup,.22,.22,.18,24,0,.12,0,mat(0x141b22),0);
+ const buzzTop=new THREE.Mesh(new THREE.CircleGeometry(.15,24),mat(0x05090e));buzzTop.position.set(0,.22,0);buzzerGroup.add(buzzTop);
+ // colored jumper wires (illustrative routes; not a verified pin map)
+ addTube(benchGroup,[[-2.65,.48,.2],[-2.4,.58,.9],[-1.9,.65,1.45],[-1.55,.64,1.85]],0xffa44e,.025);
+ addTube(benchGroup,[[-2.4,.55,-.4],[-1.8,.72,-1.05],[1.4,.72,-1.0],[2.65,.7,-.5]],0x50b9ed,.022);
+ addTube(benchGroup,[[-2.2,.52,.45],[-1.6,.72,1.15],[.65,.72,1.55],[1.2,.64,1.85]],0x7ed78c,.022);
+ addTube(benchGroup,[[-2.1,.53,-.2],[-1.4,.69,-1.45],[2.2,.69,-1.2],[2.65,.65,-.6]],0xf06a80,.02);
+ addTube(benchGroup,[[-2.2,.52,.6],[-1.1,.65,2.45],[1.7,.65,2.45],[2.2,.62,1.75]],0xf2d05d,.02);
+ const lUno=addTextSprite('ARDUINO UNO',.38);lUno.position.set(-2.6,1.05,-.85);benchGroup.add(lUno);
+ const lS1=addTextSprite('HC-SR04 · 01',.27);lS1.position.set(-1.5,1.65,1.95);benchGroup.add(lS1);
+ const lS2=addTextSprite('HC-SR04 · 02',.27);lS2.position.set(1.25,1.65,1.95);benchGroup.add(lS2);
+ const lLcd=addTextSprite('16×2 LCD',.3);lLcd.position.set(2.6,1.38,-.4);benchGroup.add(lLcd);
+ return benchGroup;
+}
+
+// ----------------------------- PROTOTYPE INSTALLED INSIDE BUS -----------------------------
+function makeHitbox(parent,kind,windowIndex,position,size){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(size[0],size[1],size[2]),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+ mesh.position.set(...position);mesh.userData.installationHit={kind,windowIndex};parent.add(mesh);installationHotspots.push(mesh);return mesh;
+}
+function addInstallOutline(parent,key,geometry,position,color=0xffc15a){
+ const outline=new THREE.LineSegments(new THREE.EdgesGeometry(geometry),new THREE.LineBasicMaterial({color,transparent:true,opacity:.98}));outline.position.set(...position);outline.visible=false;parent.add(outline);installationPartHalos[key]=outline;return outline;
+}
+function buildInstallationScene(){
+ installationGroup=new THREE.Group();
+ // Clone the engineering simulator's original bus so the new page preserves its base model.
+ installationBus=busGroup.clone(true);
+ installationBus.traverse(o=>{if(o.isMesh&&o.material){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();}if(o.userData?.isWindowSensorAssembly)o.visible=false;});
+ // Make the main body transparent: a practical cutaway so the installed prototype is visible inside.
+ const outerShell=installationBus.children.find(o=>o.isMesh&&o.geometry&&o.geometry.type==='BoxGeometry');
+ if(outerShell){outerShell.material.transparent=true;outerShell.material.opacity=.20;outerShell.material.depthWrite=false;}
+ installationGroup.add(installationBus);
+ // Floor/inside mounting plane for the visible installation.
+ addBox(installationGroup,11.45,.055,2.35,0,.78,0,mat(0x34495b,.8,.04));
+ // Simple passenger seats establish the interior location without hiding the electronics.
+ for(const x of [-3.4,-1.7,0,1.65,3.0])for(const z of [-.68,.42]){
+  addBox(installationGroup,.62,.48,.48,x,1.08,z,mat(0x31546a,.65,.05));
+  addBox(installationGroup,.62,.56,.15,x,1.55,z-.16,mat(0x31546a,.65,.05));
+ }
+ // Full-size, individually labelled HC-SR04 modules are mounted above each passenger window.
+ // Each board is one complete module containing one TX can and one RX can.
+ const sensorLabelGroup=new THREE.Group();installationLabelsGroup=sensorLabelGroup;installationGroup.add(sensorLabelGroup);
+ const cyan=mat(0x47c8e8,.25,.35,{emissive:0x073a4a,emissiveIntensity:.25});
+ for(let i=0;i<6;i++){
+  const x=windowXs[i];
+  // A short mounting bracket makes the physical placement easy to see.
+  addBox(installationGroup,.82,.075,.22,x,2.79,1.43,mat(0x536b7d,.4,.35));
+  const installedSensor=createHCSR04(installationGroup,.58);
+  installedSensor.root.name='INSTALLED_HCSR04_US_W'+(i+1);
+  installedSensor.root.position.set(x,2.91,1.63);
+  installedSensor.root.rotation.y=0;
+  installedSensor.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){o.material.emissive.set(0x062b40);o.material.emissiveIntensity=.38;}});
+  // Larger cyan locator ring around the actual sensor assembly.
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,12,48),new THREE.MeshBasicMaterial({color:0x47c8e8,transparent:true,opacity:.98,depthTest:false}));
+  ring.position.set(x,2.91,1.83);sensorLabelGroup.add(ring);installationSensorRings.push(ring);
+  // Visible, schematic detection cone; it is illustrative and is not a calibrated safety coverage claim.
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(.48,1.45,32,1,true),new THREE.MeshBasicMaterial({color:0x47c8e8,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));
+  cone.rotation.x=Math.PI/2;cone.position.set(x,2.88,2.48);sensorLabelGroup.add(cone);
+  const label=addTextSprite('US-W'+(i+1)+'  /  HC-SR04',.24,'#d9f8ff');label.position.set(x,3.45,1.82);sensorLabelGroup.add(label);
+  makeHitbox(installationGroup,'sensor',i,[x,2.92,1.72],[1.02,.82,.72]);
+  makeHitbox(installationGroup,'window',i,[x,2.25,1.49],[1.28,.86,.17]);
+  // Map cloned pane/frame meshes so selected and alarm windows are highlighted in this installation view.
+  installationBus.traverse(o=>{if(o.isMesh&&o.userData.installationRole==='window-pane'&&o.userData.windowIndex===i)installationWindowPanes[i]=o;if(o.isMesh&&o.userData.installationRole==='window-frame'&&o.userData.windowIndex===i)installationWindowFrames[i]=o;});
+ }
+ // Controller enclosure in the front/driver control bay. Arduino Uno is a visible component inside it.
+ const caseMat=new THREE.MeshStandardMaterial({color:0x65b8c7,transparent:true,opacity:.28,roughness:.3,metalness:.1,depthWrite:false});
+ addBox(installationGroup,3.08,.72,2.02,4.15,1.12,-.05,caseMat);
+ const caseEdges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.08,.72,2.02)),new THREE.LineBasicMaterial({color:0x8deeff,transparent:true,opacity:1.0}));caseEdges.position.set(4.15,1.12,-.05);installationGroup.add(caseEdges);
+ const uno=buildUno(installationGroup,4.12,-.05);uno.position.y=1.00;
+ const unoLabel=addTextSprite('ARDUINO UNO · CONTROL UNIT',.25,'#ffe1a0');unoLabel.position.set(4.12,1.73,.99);sensorLabelGroup.add(unoLabel);
+ makeHitbox(installationGroup,'controller',-1,[4.12,1.14,-.05],[3.0,.75,2.0]);
+ addInstallOutline(installationGroup,'controller',new THREE.BoxGeometry(3.08,.78,2.06),[4.12,1.14,-.05],0xffc15a);
+ // Driver LCD installed on the front-side dashboard, using the same live LCD texture as the prototype bench.
+ const lcdGroup=new THREE.Group();lcdGroup.position.set(5.18,1.91,1.09);installationGroup.add(lcdGroup);
+ addBox(lcdGroup,1.18,.68,.10,0,0,0,mat(0x15845f,.5,.15));
+ addBox(lcdGroup,1.04,.49,.025,0,0,.065,mat(0x071722,.3,.1));
+ if(!lcdTexture)createLCDTexture();
+ const lcdPlane=new THREE.Mesh(new THREE.PlaneGeometry(.98,.40),new THREE.MeshBasicMaterial({map:lcdTexture}));lcdPlane.position.set(0,0,.083);lcdGroup.add(lcdPlane);installationLCD=lcdPlane;
+ const lcdName=addTextSprite('DRIVER LCD · 16×2',.21,'#a4f3ff');lcdName.position.set(5.18,2.39,1.18);sensorLabelGroup.add(lcdName);
+ makeHitbox(installationGroup,'lcd',-1,[5.18,1.91,1.20],[1.25,.75,.35]);
+ addInstallOutline(installationGroup,'lcd',new THREE.BoxGeometry(1.28,.76,.34),[5.18,1.91,1.20],0x47c8e8);
+ // One driver alert LED (matching the poster's single LED output).
+ const ledGroup=new THREE.Group();ledGroup.position.set(4.35,1.86,1.10);installationGroup.add(ledGroup);
+ addCylinder(ledGroup,.12,.12,.17,20,0,0,0,mat(0x202b34,.35,.3),0);
+ installationLedLens=new THREE.Mesh(new THREE.SphereGeometry(.145,20,16),mat(0x79d85b,.2,.1,{emissive:0x194a0e,emissiveIntensity:.65}));installationLedLens.position.set(0,.20,0);ledGroup.add(installationLedLens);
+ const ledLabel=addTextSprite('ALERT LED',.18,'#bcf3a4');ledLabel.position.set(4.35,2.22,1.15);sensorLabelGroup.add(ledLabel);
+ makeHitbox(installationGroup,'led',-1,[4.35,1.91,1.12],[.42,.48,.42]);
+ addInstallOutline(installationGroup,'led',new THREE.TorusGeometry(.19,.018,8,36),[4.35,2.02,1.12],0x83d65a);
+ // Buzzer at the driver console.
+ const buzzerGroup=new THREE.Group();buzzerGroup.position.set(4.55,1.78,.58);installationGroup.add(buzzerGroup);
+ installationBuzzerMaterial=mat(0x202a35,.35,.15,{emissive:0x000000});addCylinder(buzzerGroup,.22,.22,.22,28,0,0,0,installationBuzzerMaterial,0);
+ const buzzFace=new THREE.Mesh(new THREE.CircleGeometry(.125,24),mat(0x060a0f,.4,.1));buzzFace.position.set(0,.095,0);buzzerGroup.add(buzzFace);
+ for(let k=0;k<8;k++){const a=k*Math.PI/4;const hole=new THREE.Mesh(new THREE.CircleGeometry(.012,8),mat(0x53606a,.6,.1));hole.position.set(Math.cos(a)*.075,.102,Math.sin(a)*.075);buzzerGroup.add(hole);}
+ const buzzerLabel=addTextSprite('BUZZER',.18,'#ffc4a0');buzzerLabel.position.set(4.55,2.13,.64);sensorLabelGroup.add(buzzerLabel);
+ makeHitbox(installationGroup,'buzzer',-1,[4.55,1.80,.58],[.42,.42,.42]);
+ addInstallOutline(installationGroup,'buzzer',new THREE.TorusGeometry(.23,.018,8,36),[4.55,1.88,.58],0xff9b58);
+ // Cable harness: coloured branches are illustrative physical routes, not a verified pin-by-pin wiring diagram.
+ installationWiringGroup=new THREE.Group();installationGroup.add(installationWiringGroup);
+ const wireColors=[0xf1b54a,0x42b8e7,0x73d28b,0xd38cff,0xf07a84,0x91a6b9];
+ for(let i=0;i<6;i++){
+  const x=windowXs[i];
+  addTube(installationWiringGroup,[[x,2.82,1.43],[x,2.55,1.12],[x,1.29,.92],[4.08,1.29,.88]],wireColors[i],.018);
+ }
+ // Shared return/power trunk and the controller-to-console output branches.
+ addTube(installationWiringGroup,[[-4.75,1.25,.92],[-2.8,1.25,.92],[-.5,1.25,.92],[2.2,1.25,.92],[4.08,1.25,.88]],0x9baebb,.038);
+ addTube(installationWiringGroup,[[4.15,1.37,.88],[4.35,1.55,1.0],[4.35,1.82,1.08]],0x79d85b,.022);
+ addTube(installationWiringGroup,[[4.15,1.37,.9],[4.75,1.54,1.02],[4.75,1.82,1.08]],0xff9b58,.022);
+ addTube(installationWiringGroup,[[4.18,1.38,.9],[4.95,1.65,1.03],[5.18,1.91,1.08]],0x48c6ee,.022);
+ const harnessLabel=addTextSprite('INTERNAL SIGNAL / POWER HARNESS',.22,'#e1c8ff');harnessLabel.position.set(-.1,1.55,1.06);sensorLabelGroup.add(harnessLabel);
+ makeHitbox(installationGroup,'harness',-1,[1.3,1.28,.94],[3.6,.28,.45]);
+ addInstallOutline(installationGroup,'harness',new THREE.BoxGeometry(4.9,.62,.88),[0.05,1.28,.95],0xc59bff);
+ // Intrusion object is duplicated for this installation scene so the bus view responds during tests.
+ installationIntrusionGroup=new THREE.Group();installationGroup.add(installationIntrusionGroup);
+ const skin=mat(0xe2a878,.52,.02);addCylinder(installationIntrusionGroup,.105,.13,.67,18,0,0,0,skin,Math.PI/2).position.set(0,0,.35);
+ const palm=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),skin);palm.scale.set(1,.55,1.15);palm.position.set(0,0,.78);installationIntrusionGroup.add(palm);
+ for(let j=0;j<4;j++){const finger=addCylinder(installationIntrusionGroup,.035,.045,.24,10,-.12+j*.08,.05,0,skin,Math.PI/2);finger.position.set(-.12+j*.08,.08,.95);}
+ installationIntrusionGroup.visible=false;
+ // Default state / first selected window.
+ installationWiringGroup.visible=installationWires;installationLabelsGroup.visible=installationLabelsOn;
+}
+
+// ----------------------------- THREE RENDERERS -----------------------------
+function setupRenderer(canvasId,viewportId,sceneMode){
+ const canvas=$(canvasId),viewport=$(viewportId);const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x122336);scene.fog=new THREE.Fog(0x122336,24,65);
+ scene.add(new THREE.HemisphereLight(0xdceeff,0x28384a,2.1));
+ const key=new THREE.DirectionalLight(0xffffff,2.3);key.position.set(-7,12,9);key.castShadow=true;scene.add(key);
+ const fill=new THREE.DirectionalLight(0x75c7ed,.8);fill.position.set(9,6,-8);scene.add(fill);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0x162638,.9,.02));ground.rotation.x=-Math.PI/2;ground.position.y=-.19;ground.receiveShadow=true;scene.add(ground);
+ const grid=new THREE.GridHelper(100,70,0x3a5368,0x243a50);grid.position.y=-.175;scene.add(grid);
+ const camera=new THREE.PerspectiveCamera(42,1,.1,150);camera.position.set(10,7,13);
+ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,1.5,0);controls.minDistance=4;controls.maxDistance=34;controls.maxPolarAngle=Math.PI*.49;
+ const resize=()=>{const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(viewport);resize();
+ return {renderer,scene,camera,controls,viewport,canvas,resize};
+}
+const mainR=setupRenderer('mainCanvas','mainViewport');mainRenderer=mainR.renderer;mainCamera=mainR.camera;mainControls=mainR.controls;
+const sensorR=setupRenderer('sensorCanvas','sensorViewport');sensorRenderer=sensorR.renderer;sensorCamera=sensorR.camera;sensorControls=sensorR.controls;sensorCamera.position.set(5,3.8,7);sensorControls.target.set(0,.1,0);
+const benchR=setupRenderer('benchCanvas','benchViewport');benchRenderer=benchR.renderer;benchCamera=benchR.camera;benchControls=benchR.controls;benchCamera.position.set(7,6,8);benchControls.target.set(0,.3,0);
+const installationR=setupRenderer('installCanvas','installViewport');installationRenderer=installationR.renderer;installationCamera=installationR.camera;installationControls=installationR.controls;installationControls.minDistance=7;installationControls.maxDistance=28;installationCamera.position.set(4.5,5.8,14.5);installationControls.target.set(0,1.65,0);
+buildBus();mainR.scene.add(busGroup);
+buildSensorLab();sensorR.scene.add(sensorLabGroup);
+buildBench();benchR.scene.add(benchGroup);
+buildInstallationScene();installationR.scene.add(installationGroup);
+
+// ----------------------------- INTERFACE / NAVIGATION -----------------------------
+const pageTitles={overview:['SYSTEM OVERVIEW','Smart Window Protection System'],sensor:['SENSOR EXPLORER','HC-SR04 Engineering Lab'],prototype:['PROTOTYPE BENCH','Prototype Integration Reference'],integration:['PROTOTYPE IN BUS','Physical Installation View'],test:['VALIDATION LAB','Scenario Testing & Decision Logic'],archive:['EVENT ARCHIVE','Simulation Event Records']};
+function goPage(page){
+ ui.activePage=page;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='page-'+page));document.querySelectorAll('.navBtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ $('crumb').textContent=pageTitles[page][0];$('topTitle').textContent=pageTitles[page][1];
+ if(page==='overview'){setTimeout(mainR.resize,20);}
+ if(page==='sensor'){setTimeout(sensorR.resize,20);}
+ if(page==='prototype'){setTimeout(benchR.resize,20);drawLCD(currentLCD[0],currentLCD[1]);}
+ if(page==='integration'){setTimeout(installationR.resize,30);drawLCD(currentLCD[0],currentLCD[1]);}
+ if(page==='test')syncTestControls();
+ if(page==='archive')renderArchive();
+}
+document.querySelectorAll('.navBtn').forEach(b=>b.addEventListener('click',()=>goPage(b.dataset.page)));
+function setCamera(camera,controls,pos,target){camera.position.set(...pos);controls.target.set(...target);controls.update();}
+$('resetCamera').onclick=()=>setCamera(mainCamera,mainControls,[10,7,13],[0,1.6,0]);
+$('camIso').onclick=()=>{setCamera(mainCamera,mainControls,[10,7,13],[0,1.6,0]);$('camIso').classList.add('active');$('camSide').classList.remove('active');};
+$('camSide').onclick=()=>{setCamera(mainCamera,mainControls,[0,4.6,18],[0,1.5,0]);$('camSide').classList.add('active');$('camIso').classList.remove('active');};
+$('showZones').onclick=()=>{ui.showZones=!ui.showZones;busSensors.forEach(x=>{x.beam.visible=ui.showZones;x.wave.visible=ui.showZones;});$('showZones').textContent=ui.showZones?'ZONES ON':'ZONES OFF';$('showZones').classList.toggle('active',ui.showZones);};
+
+// ----------------------------- WINDOW STATE -----------------------------
+function buildWindowButtons(){const el=$('windowGrid');el.innerHTML='';for(let i=0;i<6;i++){const b=document.createElement('button');b.className='windowBtn';b.textContent='W'+(i+1);b.addEventListener('click',()=>selectWindow(i));el.appendChild(b);}}
+function selectWindow(i){
+ ui.selected=i;buildWindowButtons();[...$('windowGrid').children].forEach((b,j)=>{b.classList.toggle('active',j===i);b.classList.toggle('alert',!!ui.alerts[j]);});
+ $('selectedTitle').textContent='Window W'+(i+1);$('sensorTag').textContent='US-W'+(i+1);$('testWindow').value=String(i);$('testWindowText').textContent='W'+(i+1)+' / US-W'+(i+1);
+ windowMeshes.forEach((w,j)=>{w.frame.material.color.set(j===i?0x47c8e8:0x233340);w.pane.material.emissive.set(j===i?0x10303e:0x000000);});
+ if(installationWindowPanes[i])installationWindowPanes[i].material.emissive.set(ui.alerts[i]?0x64151d:0x10303e);if(installationWindowFrames[i])installationWindowFrames[i].material.color.set(ui.alerts[i]?0xff6670:0x47c8e8);
+ const d=ui.distances[i];$('currentDistance').textContent=d==null?'-- cm':d.toFixed(1)+' cm';$('currentThreshold').textContent=ui.threshold+' cm';
+ updateWindowOutput(i);telemetry.fill(d??45);drawTelemetry();
+}
+function updateWindowOutput(i){
+ const bad=!!ui.alerts[i];$('windowState').textContent=bad?'ALERT':'NORMAL';$('windowState').className='stateBadge'+(bad?' alert':'');
+ $('ledState').classList.toggle('on',bad);$('ledState').innerHTML='<small>LED INDICATOR</small><b>'+(bad?'● ON · WARNING':'● OFF · NORMAL')+'</b>';
+ $('buzzerState').classList.toggle('on',bad);$('buzzerState').innerHTML='<small>BUZZER</small><b>'+(bad?'◖ ON · ACTIVE':'◌ OFF')+'</b>';
+ if(bad){drawLCD('WINDOW W'+(i+1)+' ALERT','OBJECT DETECTED');}else if(ui.alerts.some(Boolean)){drawLCD('WINDOW ALERT ACTIVE','CHECK BUS WINDOWS');}else{drawLCD('SYSTEM NORMAL','NO DETECTION');}
+ $('kpiAlerts').textContent=String(ui.alerts.filter(Boolean).length).padStart(2,'0');$('globalStatus').textContent=ui.alerts.some(Boolean)?'● WARNING ACTIVE':'● SIMULATOR READY';$('globalStatus').classList.toggle('alert',ui.alerts.some(Boolean));
+}
+function setWindowAlert(i,on,distance){
+ ui.alerts[i]=on;ui.distances[i]=distance;
+ const w=windowMeshes[i];w.alarm=on;w.distance=distance;
+ w.frame.material.color.set(on?0xff6670:(i===ui.selected?0x47c8e8:0x233340));w.pane.material.emissive.set(on?0x64151d:(i===ui.selected?0x10303e:0x000000));
+ w.beam.material.color.set(on?0xff6670:0x47c8e8);w.beam.material.opacity=on?.36:.13;
+ w.wave.material.color.set(on?0xff6670:0x47c8e8);w.wave.material.opacity=on?.9:.5;
+ if(installationWindowPanes[i])installationWindowPanes[i].material.emissive.set(on?0x64151d:(i===ui.selected?0x10303e:0x000000));
+ if(installationWindowFrames[i])installationWindowFrames[i].material.color.set(on?0xff6670:(i===ui.selected?0x47c8e8:0x233340));
+ if(installationSensorRings[i])installationSensorRings[i].material.color.set(on?0xff6670:(installSelection.kind==='sensor'&&installSelection.windowIndex===i?0xffc15a:0x47c8e8));
+ if(installationLedLens){installationLedLens.material.color.set(ui.alerts.some(Boolean)?0xff6670:0x79d85b);installationLedLens.material.emissive.set(ui.alerts.some(Boolean)?0x6a1018:0x194a0e);}
+ if(installationBuzzerMaterial){installationBuzzerMaterial.emissive.set(ui.alerts.some(Boolean)?0x5b1118:0x000000);}
+ if($('installPartState')&&installSelection.kind==='led')$('installPartState').textContent=ui.alerts.some(Boolean)?'LED ACTIVE':'LED NORMAL';
+ if($('installPartState')&&installSelection.kind==='buzzer')$('installPartState').textContent=ui.alerts.some(Boolean)?'BUZZER ACTIVE':'BUZZER NORMAL';
+ if($('installPartState')&&installSelection.kind==='lcd')$('installPartState').textContent=ui.alerts.some(Boolean)?'ALERT MESSAGE':'NORMAL MESSAGE';
+ if($('installLedState')){$('installLedState').classList.toggle('on',ui.alerts.some(Boolean));$('installLedState').innerHTML='<small>DRIVER LED</small><b>'+(ui.alerts.some(Boolean)?'● ON · ALERT':'● OFF · NORMAL')+'</b>';$('installBuzzerState').classList.toggle('on',ui.alerts.some(Boolean));$('installBuzzerState').innerHTML='<small>BUZZER</small><b>'+(ui.alerts.some(Boolean)?'◖ ON · ACTIVE':'◌ OFF')+'</b>';$('installLcdState').innerHTML='<small>LCD</small><b>'+escapeHTML(currentLCD[0])+'</b>';$('installOutputSummary').textContent=ui.alerts.some(Boolean)?'WARNING ACTIVE':'SYSTEM NORMAL';$('installSelectedState').textContent=ui.alerts.some(Boolean)?'Alert active':'Normal condition';}
+ [...$('windowGrid').children].forEach((b,j)=>{b.classList.toggle('alert',!!ui.alerts[j]);});
+ if(i===ui.selected){$('currentDistance').textContent=distance==null?'-- cm':distance.toFixed(1)+' cm';$('metricDummy')?.remove();updateWindowOutput(i);}
+ if(installSelection.kind==='sensor'&&installSelection.windowIndex===i)selectInstallationComponent('sensor',i);
+ $('kpiAlerts').textContent=String(ui.alerts.filter(Boolean).length).padStart(2,'0');
+}
+buildWindowButtons();selectWindow(0);
+
+// ----------------------------- BUS INSTALLATION COMPONENT INSPECTOR -----------------------------
+const installationInfo={
+ controller:{title:'Arduino Uno controller',subtitle:'Main processing unit · driver control bay',location:'Inside the front driver/control bay, secured in a protective enclosure.',purpose:'Reads the HC-SR04 echo signal, evaluates the configured detection condition and commands the alert outputs.',connection:'Sensor signal / power harness enters the controller. Output wiring runs to the alert LED, buzzer and LCD. Exact pin mapping must follow the hardware team firmware.',state:'Controller shown as installed · simulated I/O'},
+ lcd:{title:'16×2 LCD display',subtitle:'Driver information display · dashboard',location:'Mounted on the driver console in the operator line of sight.',purpose:'Displays system normal status and the window-specific object-detected warning.',connection:'Connected to Arduino Uno through the display interface. Wiring depends on the exact LCD/backpack module used.',state:'Display mirrors the current simulator message'},
+ led:{title:'Alert LED indicator',subtitle:'Visual warning output · driver console',location:'Mounted beside the LCD on the driver console.',purpose:'Provides a quick visual indication when an unsafe object condition is confirmed.',connection:'Controlled by an Arduino digital output through a suitable current-limiting resistor.',state:'OFF in normal state · ON during alert'},
+ buzzer:{title:'Buzzer',subtitle:'Audible warning output · driver console',location:'Mounted near the driver console so the operator can hear an alert.',purpose:'Produces an audible warning after the configured persistence filter confirms an unsafe condition.',connection:'Driven from an Arduino output, with driver stage if required by the buzzer current rating.',state:'OFF in normal state · ON during alert'},
+ harness:{title:'Internal wiring harness',subtitle:'Sensor / controller / output interconnection',location:'Illustrative cable route along the interior window belt and roof-side channel.',purpose:'Carries sensor power and signal wiring to the controller and routes output wiring to the driver console.',connection:'HC-SR04 VCC / GND / TRIG / ECHO circuits and controller-to-output paths. The drawn colours are illustrative, not a verified pin map.',state:'Visible routing is conceptual and must be replaced with the actual hardware-team wiring map'}
+};
+function installSetInspector(title,subtitle,state,location,purpose,connection){
+ $('installPartTitle').textContent=title;$('installPartSubtitle').textContent=subtitle;$('installPartState').textContent=state;
+ $('installLocation').textContent=location;$('installPurpose').textContent=purpose;$('installConnection').textContent=connection;
+}
+function selectInstallationComponent(kind,windowIndex=-1){
+ installSelection={kind,windowIndex};
+ document.querySelectorAll('[data-install-part]').forEach(b=>b.classList.toggle('active',b.dataset.installPart===kind));
+ document.querySelectorAll('[data-install-window]').forEach(b=>b.classList.toggle('active',Number(b.dataset.installWindow)===windowIndex&&kind==='sensor'));
+ Object.entries(installationPartHalos).forEach(([k,h])=>h.visible=k===kind);
+ installationSensorRings.forEach((r,i)=>{r.material.color.set(i===windowIndex&&kind==='sensor'?0xffc15a:(ui.alerts[i]?0xff6670:0x47c8e8));r.scale.setScalar(i===windowIndex&&kind==='sensor'?1.34:1);});
+ const d=kind==='sensor'?{
+  title:'HC-SR04 · US-W'+(windowIndex+1),subtitle:'Complete ultrasonic module · passenger window W'+(windowIndex+1),
+  state:ui.alerts[windowIndex]?'ALERT ACTIVE':'INSTALLED',
+  location:'Mounted centrally above the outer edge of passenger Window W'+(windowIndex+1)+', facing the window opening.',
+  purpose:'Transmitter emits an ultrasonic burst; receiver detects the reflected echo. The controller uses echo time to estimate object distance.',
+  connection:'One complete module per window: VCC, TRIG, ECHO and GND run through the internal harness to the Arduino Uno.',
+  live:ui.alerts[windowIndex]?(ui.distances[windowIndex]??'—')+' cm · unsafe alert':'No active simulated alert'
+ }:{...installationInfo[kind],live:installationInfo[kind].state};
+ installSetInspector(d.title,d.subtitle,d.state,d.location,d.purpose,d.connection);
+ const oneLineInfo=kind==='sensor'?'One complete HC-SR04 module mounted above Window W'+(windowIndex+1)+' measures the distance to an object at this opening.':({controller:'Arduino Uno reads sensor echoes and controls the warning outputs.',lcd:'The 16×2 LCD shows system-normal and window-specific alert messages.',led:'The driver LED gives a visible warning when an unsafe condition is confirmed.',buzzer:'The buzzer sounds when the configured persistence rule confirms an alert.',harness:'The interior harness carries sensor power and signal wiring to the controller and outputs.'}[kind]||'Selected installed component in the Smart Window Protection System.');
+ if($('installClickTitle'))$('installClickTitle').textContent=d.title;
+ if($('installClickText'))$('installClickText').textContent=oneLineInfo;
+ $('installLiveState').textContent=d.live;
+ $('installSelectedKpi').textContent=kind==='sensor'?'W'+(windowIndex+1):kind.toUpperCase();
+ $('installSelectedState').textContent=ui.alerts.some(Boolean)?'Alert active':'Normal condition';
+ $('installInspectSensor').style.display=kind==='sensor'?'':'none';
+ $('installTestPart').style.display=kind==='sensor'?'':'none';
+ const target={sensor:[windowXs[windowIndex],2.91,1.72],controller:[4.12,1.12,-.05],lcd:[5.18,1.91,1.1],led:[4.35,1.86,1.1],buzzer:[4.55,1.78,.58],harness:[1.3,1.28,.94]}[kind];
+ if(target){installationControls.target.set(...target);const offset=kind==='sensor'?[0.5,2.3,8.0]:[3.0,2.8,7.0];installationCamera.position.set(target[0]+offset[0],target[1]+offset[1],target[2]+offset[2]);installationControls.update();if($('installZoomRange'))$('installZoomRange').value=installationCamera.position.distanceTo(installationControls.target).toFixed(1);}
+ if(kind==='sensor'){selectWindow(windowIndex);}
+}
+function installBuildButtons(){
+ const w=$('installWindowGrid');w.innerHTML='';for(let i=0;i<6;i++){const b=document.createElement('button');b.className='windowBtn';b.textContent='W'+(i+1);b.dataset.installWindow=String(i);b.addEventListener('click',()=>{selectWindow(i);selectInstallationComponent('sensor',i);});w.appendChild(b);}
+}
+installBuildButtons();
+document.querySelectorAll('[data-install-part]').forEach(b=>b.addEventListener('click',()=>selectInstallationComponent(b.dataset.installPart,-1)));
+function setInstallationCameraDistance(distance){
+ const d=Math.max(8,Math.min(26,Number(distance)||15));
+ const direction=new THREE.Vector3().subVectors(installationCamera.position,installationControls.target).normalize();
+ installationCamera.position.copy(installationControls.target).addScaledVector(direction,d);
+ installationControls.update();if($('installZoomRange'))$('installZoomRange').value=String(d);
+}
+function fitInstallationBus(){installationControls.target.set(0,1.65,0);installationCamera.position.set(4.5,5.8,14.5);installationControls.update();if($('installZoomRange'))$('installZoomRange').value=String(installationCamera.position.distanceTo(installationControls.target));}
+$('installResetCamera').onclick=fitInstallationBus;
+$('installFitView').onclick=fitInstallationBus;
+$('installZoomIn').onclick=()=>setInstallationCameraDistance(installationCamera.position.distanceTo(installationControls.target)-1.5);
+$('installZoomOut').onclick=()=>setInstallationCameraDistance(installationCamera.position.distanceTo(installationControls.target)+1.5);
+$('installZoomRange').addEventListener('input',e=>setInstallationCameraDistance(e.target.value));
+$('installCutaway').onclick=()=>{installationCutaway=!installationCutaway;const shell=installationBus.children.find(o=>o.isMesh&&o.geometry&&o.geometry.type==='BoxGeometry');if(shell){shell.material.opacity=installationCutaway?.20:.96;} $('installCutaway').textContent=installationCutaway?'CUTAWAY ON':'CUTAWAY OFF';$('installCutaway').classList.toggle('active',installationCutaway);};
+$('installWiring').onclick=()=>{installationWires=!installationWires;installationWiringGroup.visible=installationWires;$('installWiring').textContent=installationWires?'WIRING ON':'WIRING OFF';$('installWiring').classList.toggle('active',installationWires);};
+$('installLabels').onclick=()=>{installationLabelsOn=!installationLabelsOn;installationLabelsGroup.visible=installationLabelsOn;$('installLabels').textContent=installationLabelsOn?'LABELS ON':'LABELS OFF';$('installLabels').classList.toggle('active',installationLabelsOn);};
+$('installInspectSensor').onclick=()=>{goPage('sensor');selectPart('board');};
+$('installTestPart').onclick=()=>{const i=installSelection.kind==='sensor'?installSelection.windowIndex:ui.selected;$('testWindow').value=String(i);$('distanceRange').value='14';$('durationRange').value='650';$('thresholdRange').value='30';syncTestControls();runScenario({windowIndex:i,distance:14,duration:650,threshold:30});toast('Running the installed-window demonstration.');};
+$('installRunDemo').onclick=()=>{const i=installSelection.kind==='sensor'?installSelection.windowIndex:ui.selected;$('testWindow').value=String(i);$('distanceRange').value='14';$('durationRange').value='650';$('thresholdRange').value='30';syncTestControls();runScenario({windowIndex:i,distance:14,duration:650,threshold:30});toast('Running the installed-window demonstration.');};
+
+// ----------------------------- SENSOR PART EXPLORER -----------------------------
+const partContent={
+ board:['PCB substrate','The blue printed circuit board mechanically supports the transducers, control IC, passive components and the four-pin header. The complete board is one HC-SR04 module.'],
+ tx:['Transmitter (T)','The transmitter converts the electrical drive signal into an ultrasonic burst. The common HC-SR04 reference uses a nominal 40 kHz ultrasonic carrier.'],
+ rx:['Receiver (R)','The receiver transducer senses the reflected ultrasonic energy. Its return timing is represented through the ECHO output pulse.'],
+ control:['Control electronics','The module contains timing/control circuitry and supporting components. This internal electronics block manages the transmit burst and echo signalling. The exact IC marking can vary between module revisions.'],
+ pins:['Four-pin connector','VCC: +5 V supply. TRIG: input pulse from the controller. ECHO: pulse-width output back to the controller. GND: common reference. Header order is shown as VCC, TRIG, ECHO, GND when viewed from the front.'],
+ wave:['Ultrasonic ranging','A trigger pulse starts the measurement. An ultrasonic burst travels to the target and reflects back. The controller measures the echo pulse width and calculates distance using round-trip time.']
+};
+function selectPart(part){ui.selectedPart=part;document.querySelectorAll('.partBtn').forEach(b=>b.classList.toggle('active',b.dataset.part===part));$('partHeading').textContent=partContent[part][0];$('partDescription').textContent=partContent[part][1];
+ const p=sensorModel.parts;for(const key of ['board','tx','rx','logic','pins']){p[key].traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){o.material.emissive.set(0x000000);o.material.emissiveIntensity=0;}});}
+ const group={board:p.board,tx:p.tx,rx:p.rx,control:p.logic,pins:p.pins}[part];if(group)group.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){o.material.emissive.set(0x154b5b);o.material.emissiveIntensity=.65;}});
+}
+document.querySelectorAll('.partBtn').forEach(b=>b.addEventListener('click',()=>selectPart(b.dataset.part)));
+$('sensorExploded').onclick=()=>{setSensorExploded(sensorModel,true);$('sensorExploded').classList.add('primary');$('sensorAssembled').classList.remove('primary');};
+$('sensorAssembled').onclick=()=>{setSensorExploded(sensorModel,false);$('sensorAssembled').classList.add('primary');$('sensorExploded').classList.remove('primary');};
+selectPart('board');
+
+// ----------------------------- TELEMETRY / CHART -----------------------------
+function addTelemetry(value){telemetry.push(value==null?NaN:value);if(telemetry.length>48)telemetry.shift();drawTelemetry();}
+function drawTelemetry(){const c=$('telemetryChart');if(!c)return;const rect=c.getBoundingClientRect();const w=Math.max(220,rect.width),h=Math.max(90,rect.height);const dpr=Math.min(devicePixelRatio||1,2);c.width=Math.floor(w*dpr);c.height=Math.floor(h*dpr);const ctx=c.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ ctx.strokeStyle='#2b4156';ctx.lineWidth=1;for(let y=14;y<h;y+=25){ctx.beginPath();ctx.moveTo(28,y);ctx.lineTo(w-5,y);ctx.stroke();}
+ ctx.fillStyle='#7790a5';ctx.font='9px ui-monospace,monospace';ctx.fillText('150',2,15);ctx.fillText('75',8,h/2);ctx.fillText('0',15,h-5);ctx.fillText('cm',5,38);
+ const vals=telemetry.filter(v=>Number.isFinite(v));if(vals.length<2)return;const pts=telemetry.map((v,i)=>({x:30+i*(w-42)/(telemetry.length-1),y:Number.isFinite(v)?8+(150-Math.max(0,Math.min(150,v)))/150*(h-18):null}));
+ ctx.beginPath();let started=false;pts.forEach(p=>{if(p.y==null){started=false;return;}if(!started){ctx.moveTo(p.x,p.y);started=true;}else ctx.lineTo(p.x,p.y);});ctx.strokeStyle='#47c8e8';ctx.lineWidth=2;ctx.stroke();
+ const last=pts[pts.length-1];if(last?.y!=null){ctx.fillStyle='#47c8e8';ctx.beginPath();ctx.arc(last.x,last.y,3.5,0,Math.PI*2);ctx.fill();}
+ ctx.fillStyle='#8097ab';ctx.textAlign='right';ctx.fillText('RECENT SAMPLES',w-8,12);ctx.textAlign='left';}
+window.addEventListener('resize',drawTelemetry);
+
+// ----------------------------- EVENTS / ARCHIVE -----------------------------
+function timeStamp(){return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function addEvent({windowIndex,distance,duration,result,output}){
+ const ev={time:new Date().toISOString(),timeLabel:timeStamp(),window:'W'+(windowIndex+1),sensor:'US-W'+(windowIndex+1),distance:distance==null?'—':Number(distance).toFixed(1)+' cm',duration:duration+' ms',result,output};ui.events.unshift(ev);if(ui.events.length>250)ui.events.length=250;renderEvents();renderArchive();
+}
+function renderEvents(){const box=$('recentEvents');$('eventCount').textContent=ui.events.length+' records';if(!ui.events.length){box.innerHTML='<div class="empty">No test events yet. Run a simulation to populate this panel.</div>';return;}box.innerHTML=ui.events.slice(0,6).map(e=>'<div class="event '+(e.result==='ALERT'?'bad':e.result==='FILTERED'?'warn':'ok')+'"><span class="eventTime">'+escapeHTML(e.timeLabel)+'</span><span class="eventMessage"><b>'+escapeHTML(e.window)+' / '+escapeHTML(e.result)+'</b> · '+escapeHTML(e.distance)+' · '+escapeHTML(e.duration)+'</span></div>').join('');}
+function renderArchive(){const b=$('archiveBody');$('archiveSummary').textContent=ui.events.length+' events recorded';if(!ui.events.length){b.innerHTML='<tr><td colspan="7" class="empty">No events recorded yet. Run a validation test first.</td></tr>';return;}b.innerHTML=ui.events.map(e=>'<tr><td>'+escapeHTML(new Date(e.time).toLocaleString())+'</td><td>'+e.window+'</td><td>'+e.sensor+'</td><td>'+e.distance+'</td><td>'+e.duration+'</td><td><span class="tag '+(e.result==='ALERT'?'alert':'safe')+'">'+e.result+'</span></td><td>'+e.output+'</td></tr>').join('');}
+$('exportCsv').onclick=()=>{if(!ui.events.length){toast('No event records to export yet.');return;}const headers=['Timestamp','Window','Sensor','Distance','Duration','Result','Output'];const rows=ui.events.map(e=>[e.time,e.window,e.sensor,e.distance,e.duration,e.result,e.output]);const csv=[headers,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='smart-window-simulation-events.csv';a.click();URL.revokeObjectURL(url);toast('Event CSV exported.');};
+$('clearArchive').onclick=()=>{if(!ui.events.length)return;ui.events=[];renderEvents();renderArchive();toast('Event archive cleared.');};
+
+// ----------------------------- SIMULATION ENGINE -----------------------------
+function setReadoutState(title,description,measurement,decision,output,lcd){$('resultTitle').textContent=title;$('resultDescription').textContent=description;$('measureState').textContent=measurement;$('decisionState').textContent=decision;$('outputResult').textContent=output;$('lcdResult').textContent=lcd;}
+function setTestOutput(on){$('testLed').classList.toggle('on',on);$('testBuzzer').classList.toggle('on',on);$('testLed').innerHTML='<small>LED OUTPUT</small><b>'+(on?'● ON · ALERT':'● OFF · NORMAL')+'</b>';$('testBuzzer').innerHTML='<small>BUZZER OUTPUT</small><b>'+(on?'◖ ON · ACTIVE':'◌ OFF')+'</b>';}
+function stopRun(){ui.runToken++;ui.running=false;if(testTimer){clearTimeout(testTimer);testTimer=null;}if(animationTimer){clearInterval(animationTimer);animationTimer=null;}$('runValidation').disabled=false;$('testProgress').style.width='0%';objectGroup.visible=false;if(installationIntrusionGroup)installationIntrusionGroup.visible=false;}
+function setObjectForWindow(i,distance){const w=windowMeshes[i];const z=1.65+Math.max(0,Math.min(1.5,(80-distance)/80));objectGroup.position.set(w.x,2.13,z);objectGroup.visible=true;if(installationIntrusionGroup){installationIntrusionGroup.position.set(w.x,2.13,z);installationIntrusionGroup.visible=true;}}
+function runScenario({windowIndex=ui.selected,distance=45,duration=450,threshold=30}={}){
+ stopRun();const token=ui.runToken;ui.running=true;$('runValidation').disabled=true;
+ ui.selected=windowIndex;selectWindow(windowIndex);ui.distance=distance;ui.duration=duration;ui.threshold=threshold;syncTestControls();
+ setWindowAlert(windowIndex,false,distance);setTestOutput(false);$('testProgress').style.width='0%';
+ addEvent({windowIndex,distance,duration,result:'STARTED',output:'OFF'});
+ const inUnsafe=distance<=threshold;updateDistanceMeter(distance,threshold);setReadoutState('MEASUREMENT IN PROGRESS',inUnsafe?'Object is within the configured unsafe-distance threshold. Persistence timer is running.':'Object is outside the configured unsafe zone. No warning should be raised.','MEASURING',inUnsafe?'PERSISTENCE TIMER':'SAFE RANGE','OFF','SYSTEM CHECK');
+ drawLCD('SYSTEM CHECK','MEASURING DIST');setObjectForWindow(windowIndex,distance);
+ const start=performance.now(),alertAt=Math.min(duration,200);let alerted=false;
+ const tick=()=>{
+  if(token!==ui.runToken)return;const elapsed=Math.min(performance.now()-start,duration);updateDistanceMeter(distance,threshold);$('testProgress').style.width=(elapsed/Math.max(duration,1)*100)+'%';
+  addTelemetry(distance);
+  if(inUnsafe&&duration>200&&!alerted&&elapsed>=200){alerted=true;setWindowAlert(windowIndex,true,distance);setTestOutput(true);setReadoutState('UNSAFE CONDITION CONFIRMED','The object remained within the unsafe zone beyond the 200 ms persistence filter. Window alert is active.','UNSAFE','FILTER PASSED','ON','WINDOW ALERT');drawLCD('WINDOW W'+(windowIndex+1)+' ALERT','OBJECT DETECTED');}
+  if(elapsed>=duration){clearInterval(animationTimer);animationTimer=null;ui.running=false;$('runValidation').disabled=false;objectGroup.visible=false;if(installationIntrusionGroup)installationIntrusionGroup.visible=false;
+    if(!inUnsafe){setWindowAlert(windowIndex,false,distance);setTestOutput(false);setReadoutState('SAFE CONDITION','Measured distance remained outside the configured unsafe threshold.','COMPLETE','SAFE RANGE','OFF','SYSTEM NORMAL');drawLCD('SYSTEM NORMAL','NO DETECTION');addEvent({windowIndex,distance,duration,result:'SAFE',output:'LED OFF / BUZZER OFF'});}
+    else if(duration<=200){setWindowAlert(windowIndex,false,distance);setTestOutput(false);setReadoutState('TRANSIENT EVENT FILTERED','The unsafe-distance event ended before the 200 ms persistence filter completed. No warning was activated.','COMPLETE','FILTERED (< 200 ms)','OFF','SHORT EVENT');drawLCD('SYSTEM NORMAL','SHORT EVENT FILTERED');addEvent({windowIndex,distance,duration,result:'FILTERED',output:'LED OFF / BUZZER OFF'});}
+    else{setWindowAlert(windowIndex,true,distance);setTestOutput(true);setReadoutState('ALERT LATCHED','Sustained unsafe detection confirmed. LED and buzzer indicators remain active until reset.','COMPLETE','FILTER PASSED','ON','WINDOW ALERT');addEvent({windowIndex,distance,duration,result:'ALERT',output:'LED ON / BUZZER ON'});}
+  }
+ };
+ animationTimer=setInterval(tick,35);tick();
+}
+function updateDistanceMeter(distance,threshold){
+ const d=Math.max(0,Math.min(150,Number(distance)||0));const th=Math.max(0,Math.min(150,Number(threshold)||0));
+ const trigger=d<=th;const dpct=(d/150)*100;const tpct=(th/150)*100;
+ const track=$('distanceTrack');if(track)track.style.setProperty('--threshold-pct',tpct+'%');
+ if($('distanceCurrentMarker'))$('distanceCurrentMarker').style.left=dpct+'%';
+ if($('distanceThresholdMark'))$('distanceThresholdMark').style.left=tpct+'%';
+ if($('distanceThresholdLabel'))$('distanceThresholdLabel').textContent=th+' cm';
+ if($('distanceMeterValue'))$('distanceMeterValue').textContent=d+' cm';
+ if($('sensorTriggerBadge')){$('sensorTriggerBadge').textContent=trigger?'TRIGGERED':'NOT TRIGGERED';$('sensorTriggerBadge').classList.toggle('triggered',trigger);$('sensorTriggerBadge').classList.toggle('safe',!trigger);}
+ if($('distanceMeterExplanation'))$('distanceMeterExplanation').textContent=trigger?'Inside threshold · sensor trigger condition is TRUE':'Outside threshold · sensor trigger condition is FALSE';
+}
+function syncTestControls(){
+ const dw=Number($('distanceRange').value),th=Number($('thresholdRange').value),du=Number($('durationRange').value);
+ $('distanceVal').textContent=dw+' cm';$('thresholdVal').textContent=th+' cm';$('durationVal').textContent=du+' ms';$('testWindowText').textContent='W'+(Number($('testWindow').value)+1)+' / US-W'+(Number($('testWindow').value)+1);$('quickDistance').textContent=dw+' cm';$('quickDuration').textContent=du+' ms';updateDistanceMeter(dw,th);
+}
+['distanceRange','thresholdRange','durationRange','testWindow'].forEach(id=>$(id).addEventListener('input',syncTestControls));
+$('testWindow').addEventListener('change',()=>selectWindow(Number($('testWindow').value)));
+$('runValidation').onclick=()=>runScenario({windowIndex:Number($('testWindow').value),distance:Number($('distanceRange').value),threshold:Number($('thresholdRange').value),duration:Number($('durationRange').value)});
+$('stopValidation').onclick=()=>{stopRun();drawLCD('SYSTEM NORMAL','TEST STOPPED');setReadoutState('TEST STOPPED','The current scenario was stopped by the operator.','STOPPED','RESET REQUIRED','OFF','TEST STOPPED');setTestOutput(false);toast('Test stopped.');};
+$('testReset').onclick=()=>{stopRun();ui.alerts.fill(false);ui.distances.fill(null);windowMeshes.forEach((w,i)=>setWindowAlert(i,false,null));setWindowOutputAllSafe();drawLCD('SYSTEM NORMAL','NO DETECTION');setReadoutState('READY FOR TEST','All simulated windows cleared. Configure a new scenario.','IDLE','200 ms filter','OFF','SYSTEM NORMAL');toast('All simulated windows reset.');};
+function setWindowOutputAllSafe(){ui.alerts.fill(false);ui.distances.fill(null);windowMeshes.forEach(w=>{w.alarm=false;w.frame.material.color.set(0x233340);w.pane.material.emissive.set(0);w.beam.material.color.set(0x47c8e8);w.beam.material.opacity=.13;w.wave.material.color.set(0x47c8e8);});[...$('windowGrid').children].forEach(b=>b.classList.remove('alert'));$('kpiAlerts').textContent='00';$('globalStatus').textContent='● SIMULATOR READY';$('globalStatus').classList.remove('alert');updateWindowOutput(ui.selected);}
+$('quickUnsafe').onclick=()=>{$('distanceRange').value='15';$('durationRange').value='650';$('thresholdRange').value='30';$('testWindow').value=String(ui.selected);syncTestControls();runScenario({windowIndex:ui.selected,distance:15,duration:650,threshold:30});};
+$('quickReset').onclick=()=>{stopRun();setWindowAlert(ui.selected,false,null);setTestOutput(false);drawLCD('SYSTEM NORMAL','NO DETECTION');setReadoutState('READY FOR TEST','Selected window has been reset.','IDLE','200 ms filter','OFF','SYSTEM NORMAL');};
+$('quickDemo').onclick=()=>{goPage('test');$('testWindow').value=String(ui.selected);$('distanceRange').value='15';$('durationRange').value='650';$('thresholdRange').value='30';syncTestControls();runScenario({windowIndex:ui.selected,distance:15,duration:650,threshold:30});};
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
+ const p=b.dataset.preset;let d=45,t=30,du=450;
+ if(p==='safe'){d=65;du=650;}if(p==='transient'){d=14;du=120;}if(p==='sustained'){d=14;du=650;}if(p==='edge'){d=30;du=650;}
+ $('distanceRange').value=d;$('durationRange').value=du;$('thresholdRange').value=t;syncTestControls();runScenario({windowIndex:Number($('testWindow').value),distance:d,duration:du,threshold:t});
+}));
+
+// ----------------------------- RAYCAST / POINTER EVENTS -----------------------------
+function pointerToNdc(event,canvas){const r=canvas.getBoundingClientRect();return new THREE.Vector2(((event.clientX-r.left)/r.width)*2-1,-((event.clientY-r.top)/r.height)*2+1);}
+const raycaster=new THREE.Raycaster();mainR.canvas.addEventListener('pointerdown',e=>{const p=pointerToNdc(e,mainR.canvas);raycaster.setFromCamera(p,mainCamera);const hits=raycaster.intersectObjects(windowMeshes.map(w=>w.pane),false);if(hits.length){const i=windowMeshes.findIndex(w=>w.pane===hits[0].object);if(i>=0)selectWindow(i);}});
+sensorR.canvas.addEventListener('pointerdown',e=>{const p=pointerToNdc(e,sensorR.canvas);raycaster.setFromCamera(p,sensorCamera);const targets=[];sensorModel.root.traverse(o=>{if(o.isMesh){o.userData.part=o.userData.part||o.parent?.userData?.part;targets.push(o);}});const hits=raycaster.intersectObjects(targets,false);if(hits.length){const part=hits[0].object.userData.part;if(part&&partContent[part])selectPart(part);}});
+installationR.canvas.addEventListener('pointerdown',e=>{const p=pointerToNdc(e,installationR.canvas);raycaster.setFromCamera(p,installationCamera);const hits=raycaster.intersectObjects(installationHotspots,false);if(!hits.length)return;const h=hits[0].object.userData.installationHit;if(!h)return;if(h.kind==='sensor'||h.kind==='window'){selectWindow(h.windowIndex);selectInstallationComponent('sensor',h.windowIndex);}else{selectInstallationComponent(h.kind,-1);}});
+
+// ----------------------------- ANIMATION / RENDER LOOP -----------------------------
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();mainControls.update();sensorControls.update();benchControls.update();installationControls.update();
+ windowMeshes.forEach((w,i)=>{const phase=(t*.7+i*.22)%1;w.wave.scale.setScalar(.75+phase*.5);if(!w.alarm)w.wave.material.opacity=.35*(1-phase);});
+ sensorPulseRings.forEach((r,i)=>{const phase=(t*.32+i*.19)%1;r.scale.setScalar(.75+phase*.85);r.material.opacity=.34*(1-phase);});
+ if(mainRenderer.domElement.clientWidth>0&&ui.activePage==='overview')mainRenderer.render(mainR.scene,mainCamera);
+ if(sensorRenderer.domElement.clientWidth>0&&ui.activePage==='sensor')sensorRenderer.render(sensorR.scene,sensorCamera);
+ if(benchRenderer.domElement.clientWidth>0&&ui.activePage==='prototype')benchRenderer.render(benchR.scene,benchCamera);
+ if(installationRenderer.domElement.clientWidth>0&&ui.activePage==='integration')installationRenderer.render(installationR.scene,installationCamera);
+}
+
+// ----------------------------- PRESETS / CLOCK / UTILITIES -----------------------------
+$('camIso').classList.add('active');$('sensorExploded').classList.add('primary');$('distanceRange').value='45';$('durationRange').value='450';$('thresholdRange').value='30';syncTestControls();updateDistanceMeter(Number($('distanceRange').value),Number($('thresholdRange').value));drawLCD('SYSTEM NORMAL','NO DETECTION');setReadoutState('READY FOR TEST','Select a preset or configure the values to run a test.','IDLE','200 ms filter','OFF','SYSTEM NORMAL');setTestOutput(false);drawTelemetry();
+$('sensorAssembled').classList.remove('primary');
+function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400);}
+function tickClock(){$('clock').textContent=new Date().toLocaleTimeString();}tickClock();setInterval(tickClock,1000);
+renderEvents();renderArchive();
+selectInstallationComponent('sensor',0);
+setTimeout(()=>{mainR.resize();sensorR.resize();benchR.resize();installationR.resize();drawTelemetry();},120);
+animate();
+</script>
+</body>
+</html>
