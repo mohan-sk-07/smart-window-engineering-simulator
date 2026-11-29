@@ -30,7 +30,7 @@
 
 /* Prototype-in-bus installation workspace */
 .installViewport{height:590px;background:radial-gradient(ellipse at 50% 42%,#243e52 0,#122638 55%,#091522 100%)}
-.installWorkspace{grid-template-columns:minmax(0,1.35fr) minmax(310px,.65fr)}
+.installWorkspace{grid-template-columns:minmax(0,1.5fr) minmax(340px,.72fr);align-items:start}
 .installKpis{grid-template-columns:repeat(5,minmax(0,1fr))}
 .installPartGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .installPartBtn{background:#142538;border:1px solid #30465b;color:#d8e7f2;border-radius:7px;text-align:left;padding:9px;font-size:10px;min-width:0}
@@ -42,7 +42,7 @@
 .installActions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.installCalloutStrip{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;padding:10px 13px;background:#101e2d;border-top:1px solid var(--line);color:#9db1c4;font-size:9px}.installCalloutStrip b{color:var(--cyan);margin-right:5px}
 .installFlow{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}.installFlowNode{background:#142639;border:1px solid #2d455b;border-radius:7px;padding:10px;flex:1;min-width:120px}.installFlowNode b{display:block;color:#dcebf5;font-size:9px;letter-spacing:.5px}.installFlowNode small{display:block;color:#8fa4b8;font-size:8px;margin-top:4px}.installFlow i{color:var(--cyan);font-style:normal;font-weight:900}
 .installOutputMini{display:grid;grid-template-columns:1fr 1fr;gap:7px}.installOutputMini .outputState:last-child{grid-column:1/-1}
-@media(max-width:1100px){.installWorkspace{grid-template-columns:1fr}.installInspector{max-height:none}.installViewport{height:520px}}
+@media(max-width:1100px){.installWorkspace{grid-template-columns:1fr}.installInspector{max-height:none}.installViewport{height:clamp(480px,62vw,620px)}}
 @media(max-width:900px){.installKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.installViewport{height:430px}.installFlow{align-items:stretch}.installFlow i{display:none}.installFlowNode{min-width:42%}.installActions{grid-template-columns:1fr}}
 
@@ -68,8 +68,8 @@
 .zoomSliderLabel{display:block;color:#9eb5c8;font-size:8px;letter-spacing:1px;font-weight:900;margin:9px 0 3px}.installCameraControls input{width:100%;accent-color:var(--cyan);margin:2px 0}.zoomHint{font-size:7px;color:#7f99ad;text-align:center}
 .installClickInfo{position:absolute;left:13px;top:58px;z-index:7;max-width:min(420px,calc(100% - 185px));padding:9px 12px;background:#071521ed;border:1px solid #4a7189;border-left:3px solid var(--cyan);border-radius:7px;box-shadow:0 7px 20px #0008;pointer-events:none}
 .installClickInfo b{display:block;color:#dff8ff;font-size:10px;letter-spacing:.45px}.installClickInfo span{display:block;color:#b4c7d7;font-size:9px;line-height:1.45;margin-top:4px}
-.installViewport{height:640px}.installViewport canvas{cursor:grab}.installViewport canvas:active{cursor:grabbing}
-@media(max-width:600px){.installCameraControls{width:125px;right:8px;top:8px}.installClickInfo{left:8px;top:102px;max-width:calc(100% - 145px)}.installViewport{height:480px}.distanceMeterFoot{align-items:flex-start;flex-direction:column}.distanceMeterFoot span{text-align:left}}
+.installViewport{height:clamp(500px,58vw,680px);min-height:500px}.installViewport canvas{cursor:grab}.installViewport canvas:active{cursor:grabbing}
+@media(max-width:600px){.installCameraControls{width:116px;right:7px;top:7px;padding:7px}.installClickInfo{left:7px;top:100px;max-width:calc(100% - 132px);padding:8px}.installViewport{height:470px;min-height:470px}.installViewport .sceneHud{max-width:calc(100% - 132px)}.installViewport .sceneHud b{font-size:10px}.installViewport .sceneHud small{font-size:10px;line-height:1.35}.distanceMeterFoot{align-items:flex-start;flex-direction:column}.distanceMeterFoot span{text-align:left}}
 
 
 /* BrandSentinel-inspired visual system: warm paper, ink, and vivid pink */
@@ -1103,7 +1103,24 @@ function setInstallationCameraDistance(distance){
  installationCamera.position.copy(installationControls.target).addScaledVector(direction,d);
  installationControls.update();if($('installZoomRange'))$('installZoomRange').value=String(d);
 }
-function fitInstallationBus(){installationControls.target.set(0,1.65,0);installationCamera.position.set(4.5,5.8,14.5);installationControls.update();if($('installZoomRange'))$('installZoomRange').value=String(installationCamera.position.distanceTo(installationControls.target));}
+function fitInstallationBus(){
+ const bounds=new THREE.Box3().setFromObject(installationGroup);
+ const sphere=bounds.getBoundingSphere(new THREE.Sphere());
+ const target=sphere.center;
+ installationControls.target.copy(target);
+ const viewport=$('installViewport');
+ const aspect=Math.max(.45,(viewport?.clientWidth||900)/Math.max(1,viewport?.clientHeight||640));
+ const verticalFov=THREE.MathUtils.degToRad(installationCamera.fov);
+ const horizontalFov=2*Math.atan(Math.tan(verticalFov/2)*aspect);
+ const limitingFov=Math.min(verticalFov,horizontalFov);
+ const distance=Math.max(13,Math.min(27,(sphere.radius/Math.sin(limitingFov/2))*1.13));
+ const direction=new THREE.Vector3(0.22,0.27,1).normalize();
+ installationCamera.position.copy(target).addScaledVector(direction,distance);
+ installationCamera.near=.1;installationCamera.far=180;installationCamera.updateProjectionMatrix();
+ installationControls.minDistance=8;installationControls.maxDistance=32;
+ installationControls.update();
+ if($('installZoomRange')){$('installZoomRange').max='32';$('installZoomRange').value=String(distance);}
+}
 $('installResetCamera').onclick=fitInstallationBus;
 $('installFitView').onclick=fitInstallationBus;
 $('installZoomIn').onclick=()=>setInstallationCameraDistance(installationCamera.position.distanceTo(installationControls.target)-1.5);
