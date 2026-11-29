@@ -618,7 +618,20 @@ h3,.viewHead b,.labHead b,.lowerHead b{font-size:16px!important;line-height:1.4}
       <div class="sep"></div>
       <div><div class="sectionTitle">Window sensor locator</div><div class="windowGrid" id="installWindowGrid"></div><div class="muted" style="margin-top:7px">Each selectable window represents one complete HC-SR04 board (one transmitter + one receiver on the same PCB).</div></div>
       <div class="sep"></div>
-      <div><div class="sectionTitle">Other installed prototype parts</div><div class="installPartGrid">
+      <div><div class="sectionTitle">Sensor configuration</div><div class="installDetail" style="gap:10px">
+<div class="dataRow"><span>Simulation mode</span><b id="sensorModeLabel">Single sensor · 1/window</b></div>
+<div class="installActions"><button class="btn primary" id="singleSensorMode" type="button">Single sensor</button><button class="btn" id="dualSensorMode" type="button">Dual sensor</button></div>
+<div class="muted">Single mode preserves the original model. Dual mode adds a lower HC-SR04 at each window while retaining the upper sensor.</div>
+<div class="control"><div class="controlHead"><span>Upper sensor · horizontal direction</span><b id="upperYawValue">0°</b></div><input id="upperYaw" type="range" min="-35" max="35" value="0"/></div>
+<div class="control"><div class="controlHead"><span>Upper sensor · vertical direction</span><b id="upperPitchValue">0°</b></div><input id="upperPitch" type="range" min="-25" max="25" value="0"/></div>
+<div class="control"><div class="controlHead"><span>Lower sensor · horizontal direction</span><b id="lowerYawValue">0°</b></div><input id="lowerYaw" type="range" min="-35" max="35" value="0"/></div>
+<div class="control"><div class="controlHead"><span>Lower sensor · vertical direction</span><b id="lowerPitchValue">0°</b></div><input id="lowerPitch" type="range" min="-25" max="25" value="0"/></div>
+<div class="control"><div class="controlHead"><span>Illustrative detection range</span><b id="coverageRangeValue">145 cm</b></div><input id="coverageRange" type="range" min="40" max="250" step="5" value="145"/></div>
+<div class="control"><div class="controlHead"><span>Illustrative beam angle</span><b id="beamAngleValue">15°</b></div><input id="beamAngle" type="range" min="10" max="35" value="15"/></div>
+<button class="btn" id="coverageToggle" type="button" style="width:100%">Coverage zones: ON</button>
+<div class="installDetailRow"><span>Sensor count / bus</span><b id="sensorCountMode">6 modules</b></div>
+<div class="installDetailRow"><span>Coverage display</span><b id="coverageModeText">Illustrative cones · not calibrated</b></div>
+</div></div><div class="sep"></div><div><div class="sectionTitle">Other installed prototype parts</div><div class="installPartGrid">
        <button class="installPartBtn" data-install-part="controller"><b>▣ Arduino Uno</b><small>Driver/control bay</small></button>
        <button class="installPartBtn" data-install-part="lcd"><b>▤ 16×2 LCD</b><small>Driver console</small></button>
        <button class="installPartBtn" data-install-part="led"><b>● Alert LED</b><small>Driver console</small></button>
@@ -689,6 +702,10 @@ let busGroup, sensorLabGroup, benchGroup, objectGroup;
 let installationGroup, installationBus, installationIntrusionGroup, installationWiringGroup, installationLabelsGroup;
 let installationLCD, installationLedLens, installationBuzzerMaterial, installationCutaway=true, installationWires=true, installationLabelsOn=true;
 const installationHotspots=[], installationSensorRings=[], installationWindowPanes=[], installationWindowFrames=[];
+const installationUpperSensors=[],installationUpperCones=[];
+let dualSensorAssemblyGroup=null,dualSensorMode='single',coverageVisible=true;
+let dualUpperYaw=0,dualUpperPitch=0,dualLowerYaw=0,dualLowerPitch=0,dualCoverageRange=1.45,dualBeamAngle=15;
+const dualLowerSensors=[],dualLowerCones=[];
 const installationPartHalos={};
 let mainRenderer, sensorRenderer, benchRenderer, installationRenderer;
 let mainCamera,sensorCamera,benchCamera,installationCamera,mainControls,sensorControls,benchControls,installationControls;
@@ -968,19 +985,34 @@ function buildInstallationScene(){
   installedSensor.root.name='INSTALLED_HCSR04_US_W'+(i+1);
   installedSensor.root.position.set(x,2.91,1.63);
   installedSensor.root.rotation.y=0;
+  installationUpperSensors[i]=installedSensor.root;
   installedSensor.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){o.material.emissive.set(0x062b40);o.material.emissiveIntensity=.38;}});
   // Larger cyan locator ring around the actual sensor assembly.
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,12,48),new THREE.MeshBasicMaterial({color:0x47c8e8,transparent:true,opacity:.98,depthTest:false}));
   ring.position.set(x,2.91,1.83);sensorLabelGroup.add(ring);installationSensorRings.push(ring);
   // Visible, schematic detection cone; it is illustrative and is not a calibrated safety coverage claim.
   const cone=new THREE.Mesh(new THREE.ConeGeometry(.48,1.45,32,1,true),new THREE.MeshBasicMaterial({color:0x47c8e8,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));
-  cone.rotation.x=Math.PI/2;cone.position.set(x,2.88,2.48);sensorLabelGroup.add(cone);
+  cone.rotation.x=Math.PI/2;cone.position.set(x,2.88,2.48);sensorLabelGroup.add(cone);installationUpperCones[i]=cone;
   const label=addTextSprite('US-W'+(i+1)+'  /  HC-SR04',.24,'#d9f8ff');label.position.set(x,3.45,1.82);sensorLabelGroup.add(label);
   makeHitbox(installationGroup,'sensor',i,[x,2.92,1.72],[1.02,.82,.72]);
   makeHitbox(installationGroup,'window',i,[x,2.25,1.49],[1.28,.86,.17]);
   // Map cloned pane/frame meshes so selected and alarm windows are highlighted in this installation view.
   installationBus.traverse(o=>{if(o.isMesh&&o.userData.installationRole==='window-pane'&&o.userData.windowIndex===i)installationWindowPanes[i]=o;if(o.isMesh&&o.userData.installationRole==='window-frame'&&o.userData.windowIndex===i)installationWindowFrames[i]=o;});
  }
+ // Optional lower sensor row for dual-sensor simulation.
+ dualSensorAssemblyGroup=new THREE.Group();dualSensorAssemblyGroup.name='DUAL_SENSOR_ADDITIONS';installationGroup.add(dualSensorAssemblyGroup);
+ for(let i=0;i<6;i++){
+  const x=windowXs[i],lower=createHCSR04(dualSensorAssemblyGroup,.58);
+  lower.root.name='INSTALLED_HCSR04_LOWER_US_W'+(i+1);lower.root.position.set(x,1.88,1.63);lower.root.rotation.order='YXZ';
+  lower.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){o.material.emissive.set(0x073b20);o.material.emissiveIntensity=.42;}});
+  dualLowerSensors[i]=lower.root;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.43,.03,12,44),new THREE.MeshBasicMaterial({color:0x39a86b,transparent:true,opacity:.98,depthTest:false}));
+  ring.position.set(x,1.88,1.83);dualSensorAssemblyGroup.add(ring);
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(Math.tan(THREE.MathUtils.degToRad(dualBeamAngle))*dualCoverageRange,dualCoverageRange,32,1,true),new THREE.MeshBasicMaterial({color:0x39a86b,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}));
+  cone.rotation.x=Math.PI/2;cone.position.set(x,1.88,1.63+dualCoverageRange/2);dualSensorAssemblyGroup.add(cone);dualLowerCones[i]=cone;
+  const label=addTextSprite('LOWER US-W'+(i+1),.20,'#c9f7d8');label.position.set(x,1.48,1.82);dualSensorAssemblyGroup.add(label);
+ }
+ dualSensorAssemblyGroup.visible=false;
  // Controller enclosure in the front/driver control bay. Arduino Uno is a visible component inside it.
  const caseMat=new THREE.MeshStandardMaterial({color:0x65b8c7,transparent:true,opacity:.28,roughness:.3,metalness:.1,depthWrite:false});
  addBox(installationGroup,3.08,.72,2.02,4.15,1.12,-.05,caseMat);
@@ -1061,6 +1093,27 @@ buildBus();mainR.scene.add(busGroup);
 buildSensorLab();sensorR.scene.add(sensorLabGroup);
 buildBench();benchR.scene.add(benchGroup);
 buildInstallationScene();installationR.scene.add(installationGroup);
+function updateDualSensorDisplay(){
+ const dual=dualSensorMode==='dual';
+ if(dualSensorAssemblyGroup)dualSensorAssemblyGroup.visible=dual;
+ installationUpperSensors.forEach(g=>{if(g){g.rotation.order='YXZ';g.rotation.y=THREE.MathUtils.degToRad(dualUpperYaw);g.rotation.x=THREE.MathUtils.degToRad(dualUpperPitch);}});
+ dualLowerSensors.forEach(g=>{if(g){g.rotation.order='YXZ';g.rotation.y=THREE.MathUtils.degToRad(dualLowerYaw);g.rotation.x=THREE.MathUtils.degToRad(dualLowerPitch);}});
+ installationUpperCones.forEach((c,i)=>{if(c){c.geometry.dispose();c.geometry=new THREE.ConeGeometry(Math.tan(THREE.MathUtils.degToRad(dualBeamAngle))*dualCoverageRange,dualCoverageRange,32,1,true);c.rotation.order='YXZ';c.rotation.y=THREE.MathUtils.degToRad(dualUpperYaw);c.rotation.x=Math.PI/2+THREE.MathUtils.degToRad(dualUpperPitch);c.position.set(windowXs[i],2.88,1.63+dualCoverageRange/2);c.visible=coverageVisible;}});
+ dualLowerCones.forEach((c,i)=>{if(c){c.geometry.dispose();c.geometry=new THREE.ConeGeometry(Math.tan(THREE.MathUtils.degToRad(dualBeamAngle))*dualCoverageRange,dualCoverageRange,32,1,true);c.rotation.order='YXZ';c.rotation.y=THREE.MathUtils.degToRad(dualLowerYaw);c.rotation.x=Math.PI/2+THREE.MathUtils.degToRad(dualLowerPitch);c.position.set(windowXs[i],1.88,1.63+dualCoverageRange/2);c.visible=dual&&coverageVisible;}});
+ $('sensorModeLabel').textContent=dual?'Dual sensor · 2/window':'Single sensor · 1/window';
+ $('sensorCountMode').textContent=dual?'12 modules · 6 windows':'6 modules · 6 windows';
+ $('singleSensorMode').classList.toggle('primary',!dual);$('dualSensorMode').classList.toggle('primary',dual);
+ $('coverageModeText').textContent=coverageVisible?'Illustrative cones · not calibrated':'Coverage zones hidden';
+ $('coverageToggle').textContent='Coverage zones: '+(coverageVisible?'ON':'OFF');
+ $('upperYawValue').textContent=dualUpperYaw+'°';$('upperPitchValue').textContent=dualUpperPitch+'°';
+ $('lowerYawValue').textContent=dualLowerYaw+'°';$('lowerPitchValue').textContent=dualLowerPitch+'°';
+ $('coverageRangeValue').textContent=Math.round(dualCoverageRange*100)+' cm';$('beamAngleValue').textContent=dualBeamAngle+'°';
+}
+$('singleSensorMode').onclick=()=>{dualSensorMode='single';updateDualSensorDisplay();toast('Single-sensor simulation selected.');};
+$('dualSensorMode').onclick=()=>{dualSensorMode='dual';updateDualSensorDisplay();toast('Dual-sensor simulation selected.');};
+$('coverageToggle').onclick=()=>{coverageVisible=!coverageVisible;updateDualSensorDisplay();};
+[['upperYaw',v=>dualUpperYaw=v],['upperPitch',v=>dualUpperPitch=v],['lowerYaw',v=>dualLowerYaw=v],['lowerPitch',v=>dualLowerPitch=v],['coverageRange',v=>dualCoverageRange=v/100],['beamAngle',v=>dualBeamAngle=v]].forEach(([id,set])=>$(id).addEventListener('input',e=>{set(Number(e.target.value));updateDualSensorDisplay();}));
+updateDualSensorDisplay();
 
 // ----------------------------- INTERFACE / NAVIGATION -----------------------------
 const pageTitles={overview:['SYSTEM OVERVIEW','Smart Window Protection System'],sensor:['SENSOR EXPLORER','HC-SR04 Engineering Lab'],prototype:['PROTOTYPE BENCH','Prototype Integration Reference'],integration:['PROTOTYPE IN BUS','Physical Installation View'],test:['VALIDATION LAB','Scenario Testing & Decision Logic'],archive:['EVENT ARCHIVE','Simulation Event Records']};
